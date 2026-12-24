@@ -2,10 +2,8 @@
 
 This project adopts the [Contributor Covenant, version
 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
-as its code of conduct. The full text and translations are maintained at
-the canonical source above. This file points at it rather than
-duplicating it, so the project tracks upstream wording changes
-automatically.
+as its code of conduct. Version 2.1 is adopted by reference: the full text
+and translations are maintained at the canonical source above.
 
 ## Scope
 

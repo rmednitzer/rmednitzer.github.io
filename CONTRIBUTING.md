@@ -31,7 +31,7 @@ content. You do not need permission for that, and you do not need to ask.
 
 ## Making a change
 
-There is no application build step or application dependency installation. The gate requires Python 3 and Node.js 24 with npx; npx obtains the exact pinned HTML validator when needed. Edit the file, then run the gate.
+There is no application build step or application dependency installation. The gate requires Python 3.11 or newer and Node.js 24.8 or newer with npx (22.22 and later 22 releases also work; CI uses 26); npx obtains the exact pinned HTML validator when needed. Edit the file, then run the gate.
 
 ### The gate
 
@@ -46,8 +46,13 @@ The gate checks HTML, JSON/XML and JSON-LD, CSP, contrast, local references,
 profile consistency, stylesheet versions and the publication/validator regressions.
 
 When editing `style.css`, calculate its SHA-256 digest and use the first 12 hex
-characters in `/style.css?v=<digest>` on both HTML pages. The gate rejects stale,
+characters in `/style.css?v=<digest>` on every HTML page. The gate rejects stale,
 missing or duplicate version values. It checks content identity, not CDN state.
+With GNU tools:
+
+```sh
+sed -i "s/style\.css?v=[0-9a-f]*/style.css?v=$(sha256sum style.css | cut -c1-12)/" *.html
+```
 
 Off-site link reachability is checked weekly rather than per pull request, so a
 rate-limited host never blocks a merge. Run it on demand with
@@ -63,19 +68,28 @@ python3 -m http.server --bind 127.0.0.1 8000
 Extensionless URLs such as `/legal` resolve only on GitHub Pages. Locally, open
 `/legal.html`.
 
+Look at narrow and wide windows, enlarged text and extra text spacing, the light, dark,
+higher-contrast and forced-colour modes, and the print preview. Go through the page once
+with the keyboard alone and once with JavaScript off. Look at layout changes in a second
+browser engine as well (Firefox or Safari).
+
 ### Enforced checks and review requirements
 
-- **Editing an inline `<style>` or `<script>` without updating the CSP hash.**
-  `check_csp_hashes.py` catches this. It is the most common surprise.
-- **Changing `--fg`, `--fg-strong`, `--muted`, or `--accent`** so that any
-  palette drops below 4.5:1 against `--bg` or `--bg-surface`. The budget is
-  enforced across dark, light, both `prefers-contrast: more` variants, and
-  print.
-- **Adding an inline `style="…"` attribute** or referencing a stylesheet other than the shared site/font stylesheets. Shared styles belong in `style.css`.
-- **Changing shared public-profile statements in only one format.** The profile check compares professional capabilities, project descriptions and limitations, attribution, lab context and personal perspective.
-- **Missing a local image source, manifest icon or destination fragment.**
+- **Adding a script or a remote resource.** The pages have none, and the CSP allows none.
+  `check_csp_hashes.py` compares every page with the reviewed policy, so widening it is a
+  visible edit to that file. A deliberate inline script needs its hash in the policy.
+- **Lowering contrast.** `--fg`, `--fg-strong`, `--muted` and `--accent` need 7:1 and
+  `--edge` needs 3:1, against both `--bg` and `--bg-surface`. The budget is enforced
+  across dark, light, both `prefers-contrast: more` variants and print. Every other rule
+  may use the palette tokens only: no literal or named colour, no gradient or image, and
+  nothing translucent. System colours belong in the forced-colours block, and
+  `fonts/fonts.css` only declares fonts.
+- **Adding an inline `style="…"` attribute or a `<style>` element**, or referencing a stylesheet other than the shared site/font stylesheets. Shared styles belong in `style.css`.
+- **Changing shared public-profile statements in only one format.** The profile check compares professional capabilities, project descriptions and limitations, attribution, lab context and personal perspective, and it refuses markup that hides or collapses text on the profile page. It does not evaluate the stylesheet. A new key at any level of `profile.json` or the JSON-LD needs a reviewed entry in `check_profile.py`.
+- **Missing a local image source, manifest icon, preview image or destination fragment.**
+- **Letting `.well-known/security.txt` expire.** See [how to renew it](docs/operations/publication.md#renew-securitytxt).
 
-New pages require review of the page lists in the validators, the publication allowlist, sitemap and navigation; CI does not discover arbitrary new pages automatically.
+A new page needs an entry in `PAGES` (`.github/scripts/stage_site.py`), in `.github/pages-files.txt`, in the sitemap and its expected list in `check_links.py`, and in the navigation. Staging refuses an HTML page that is not in `PAGES`.
 
 ## Conventions
 
@@ -99,32 +113,14 @@ files.
 
 Participation is governed by [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
+## Automation
 
-## Dependency automation
+Renovate follows `renovate.json5`, which this repository owns and does not inherit from
+another project. Review policy changes and the extracted dependencies before merging.
 
-Renovate policy is owned by this repository in `renovate.json5`. It does not
-inherit another project's policy. Keep update grouping, release-age delays,
-major-version review and lock-maintenance behavior explicit here. Built-in
-Renovate presets supply standard defaults; repository-specific decisions remain
-local. Review policy changes and actual dependency extraction before merging.
-
-
-## CI run ownership
-
-The PR-validation workflows updated here coalesce first attempts for the same PR.
-Manual reruns use separate run-ID/attempt groups, so rerunning an old revision
-cannot cancel or replace current-head validation. Non-PR invocations also use
-unique run-ID/attempt groups to preserve each revision's evidence.
-GitHub does not guarantee chronological ordering of initial attempts: a late event
-can still interrupt another initial attempt. Required checks bind to the current
-head; a cancelled current-head check needs a successful rerun before merge.
-Explicit diagnostic/publication serialization in other workflows remains separate. Reusable
-workflows have distinct file prefixes to avoid cancelling a caller or sibling.
-Cancelling an obsolete PR run is not a successful check; the current head still
-needs all required results. Revision identity and signing gates remain separate.
-Publication workflows retain their existing serialization and cache isolation.
-Revert this repository's workflow change to restore the earlier scheduling;
-no service deployment or application-data migration is involved.
+A new push to a pull request cancels the validation of the older revision; only a
+successful run for the current head counts. A publication that is already running is not
+cancelled by a newer one.
 
 ## Publication boundary
 

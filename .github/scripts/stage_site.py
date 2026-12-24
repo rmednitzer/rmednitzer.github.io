@@ -10,9 +10,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = '.github/pages-files.txt'
-REQUIRED = {'index.html', 'legal.html', 'index.md', 'llms.txt', 'profile.json',
+# Every published page. The validators import this list, so no page goes out unchecked.
+PAGES = ('index.html', 'legal.html', '404.html')
+REQUIRED = {*PAGES, 'index.md', 'llms.txt', 'profile.json',
             'robots.txt', 'sitemap.xml', 'site.webmanifest', 'style.css',
-            '.nojekyll', '.well-known/security.txt', 'LICENSE', 'NOTICE',
+            '.nojekyll', '.well-known/security.txt', 'LICENSE', 'NOTICE', 'social-card.png',
             'fonts/fonts.css', 'fonts/OFL-Outfit.txt', 'fonts/OFL-DMMono.txt'}
 REPOSITORY_ONLY = {'AGENTS.md', 'CLAUDE.md', 'README.md', 'CHANGELOG.md',
                    'BACKLOG.md', 'CONTRIBUTING.md', 'SECURITY.md',
@@ -35,6 +37,8 @@ def public_paths(root: Path) -> tuple[str, ...]:
         if (path.parts[0] in PRIVATE_DIRS or name in REPOSITORY_ONLY or
                 (name.endswith('.md') and name != 'index.md')):
             raise ValueError(f'Repository-only path cannot be published: {name}')
+        if name.endswith('.html') and name not in PAGES:
+            raise ValueError(f'Page is not covered by the validators: {name}')
         if name in names:
             raise ValueError(f'Duplicate public path: {name}')
         current = root

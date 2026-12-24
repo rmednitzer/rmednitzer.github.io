@@ -53,6 +53,5 @@ naming restriction here. The OFL is a separate licence from Apache-2.0 and is
 not superseded by it; the font binaries in fonts/*.woff2 are covered by the OFL
 alone, never by the Apache grant above.
 
-The site ships no third-party JavaScript, no analytics, no trackers, and no
-external stylesheets. The only JavaScript is a small inline footer-year updater
-covered by the code terms above.
+The site ships no executable JavaScript, no analytics, no trackers, and no
+external stylesheets.

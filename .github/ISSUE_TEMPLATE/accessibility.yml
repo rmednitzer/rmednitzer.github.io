@@ -10,7 +10,7 @@ body:
         cannot test every assistive technology, so a first-hand account of a
         real barrier is worth more here than almost any other kind of issue.
 
-        Contrast is checked in CI against a 4.5:1 budget across every palette,
+        Contrast is checked in CI against a 7:1 budget across every palette,
         so if you found a contrast problem it is likely in something the script
         does not model. Please say so.
   - type: textarea

@@ -5,7 +5,7 @@ contact_links:
     about: Please report security vulnerabilities privately, not as a public issue.
   - name: Legal notice (Impressum, Offenlegung, DSGVO)
     url: https://rmednitzer.github.io/legal
-    about: Austrian ECG section 5 and MedienG section 25 disclosures, and the privacy notice.
+    about: Disclosure under section 25 of the Austrian Media Act (MedienG), and the privacy notice.
   - name: Contributing guide
     url: https://github.com/rmednitzer/rmednitzer.github.io/blob/main/CONTRIBUTING.md
     about: >-

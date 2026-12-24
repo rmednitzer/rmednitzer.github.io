@@ -1,0 +1,4 @@
+# The stylesheet version is a digest of exact bytes, so every checkout needs the same line endings.
+* text=auto eol=lf
+# Upstream licence files stay byte for byte as published.
+fonts/OFL-*.txt -text
