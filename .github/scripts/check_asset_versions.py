@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Require both pages to use the shared stylesheet's current content digest."""
+"""Require every page to use the shared stylesheet's current content digest."""
 import hashlib
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlsplit
 
-PAGES = ('index.html', 'legal.html')
+from stage_site import PAGES
 
 
 class Stylesheets(HTMLParser):

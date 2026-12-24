@@ -1,36 +1,30 @@
 # Backlog
 
-Deferred findings and proposals from the 2026-06-12 audit pass.
-Finding IDs reference `audit/02-security-findings.md`; ADR links are in
-`docs/adr/`.
+Open items only. Closed items are in [`CHANGELOG.md`](CHANGELOG.md), the decision
+records in `docs/adr/` and Git history.
 
-Resolution log (all 2026-06-12, see CHANGELOG batches): B-04 closed by
-batch 16 (light theme-color); B-01, B-03, B-05 closed by batch 18 (meta
-CSP, asset pruning, CI validation; ADRs 0007 to 0009 accepted); B-06,
-B-07, B-08 closed by batch 19 (owner decisions applied); B-09 closed
-without action, recording the deliberate decision that a CONTRIBUTING.md
-is not appropriate for a personal site that solicits no contributions.
-Addendum (2026-08-13): that decision was reconsidered and reversed by
-batch 33, which added `CONTRIBUTING.md` (plus `CODE_OF_CONDUCT.md`,
-`.github/CODEOWNERS`, a pull request template, and issue forms) as part
-of the repository-paperwork pass — see that batch for the current
-rationale.
+## Open
 
-## Current follow-up (2026-10-26)
+- **Redirect from plain HTTP** (the rest of B-02 in `audit/`). GitHub serves
+  `github.io` sites over HTTPS automatically; the redirect depends on the
+  "Enforce HTTPS" setting, which only the owner can read in the Pages settings.
+- **Legal facts.** The notice makes no categorical ECG exemption or comprehensive
+  GDPR claim, and it does not describe e-mail correspondence. Confirm applicability
+  separately, and establish the mail provider, retention and any transfer first.
+- **Assistive technology and Safari.** The current layout was measured in Chromium,
+  Firefox and WebKitGTK on Linux. A session with a screen reader and one with Safari
+  itself are still missing.
+- **Unused files.** No page uses `fonts/dm-mono-latin-500-normal.woff2`,
+  `fonts/dm-mono-latin-ext-500-normal.woff2` or `favicon-32.png`, and none is
+  published. Deleting them is the owner's decision; Git history keeps them.
+- **HTML validator dependencies.** The gate pins the validator, but npx resolves the
+  packages it depends on again whenever its cache is empty. A lockfile would fix them.
+- **`security.txt`** expires on 2027-09-30. See
+  [the runbook](docs/operations/publication.md#renew-securitytxt).
 
-The earlier Renovate uncertainty is resolved as operational evidence: PRs #98,
-#99, #100 and #104 were authored by Renovate, including extracted npm validator
-and GitHub Actions updates. This is observed operation, not verification of
-current account-level installation permissions.
+## Verified on 2026-12-24
 
-The repository review corrections now cover public-format consistency, validator
-regressions, documentation reconciliation and obsolete CSS. See CHANGELOG.md.
-
-Remaining scope limits:
-- Fresh mobile, dark/high-contrast, print and assistive-technology runtime checks
-  remain necessary after substantive presentation changes.
-- The notice makes no categorical ECG exemption or comprehensive GDPR-compliance
-  claim. Confirm legal applicability separately; correspondence-provider and
-  retention facts must be established before documenting email processing.
-- Current-source credential patterns and GitHub scanning are not a renewed
-  full-history secret scan.
+- Repository settings, read through the GitHub API: secret scanning, push protection
+  and private vulnerability reporting are on, and a ruleset protects `main`.
+- A gitleaks 8.30.1 scan of the complete history of `main` (255 commits) found no
+  secrets. Pull request refs were not part of the scan.

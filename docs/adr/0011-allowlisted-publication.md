@@ -76,3 +76,7 @@ hosting provider is retained; this change makes no sovereignty claim.
 - https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 - https://developers.google.com/search/docs/crawling-indexing/robots/intro
 - https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
+
+## Implementation amendment (2026-12-24)
+
+The artifact now contains the site's own `404.html`. Unknown and excluded paths should show that page, still with status 404; confirm this after deployment, because GitHub documents the file only for branch publishing. `PAGES` in `stage_site.py` is the one list of pages for all validators, and staging refuses an HTML file that is not in it. DM Mono 500 and `favicon-32.png` left the allowlist because no page uses them.

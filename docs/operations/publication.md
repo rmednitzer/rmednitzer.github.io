@@ -5,12 +5,12 @@
 1. Edit only reviewed public facts; keep the HTML and text/JSON representations aligned.
 2. Review `.github/pages-files.txt` when an intended asset is added or removed.
 3. Run `python3 .github/scripts/validate_site.py` (the shared local/CI/publication gate).
-4. Confirm both stylesheet URLs use the first 12 hex characters of the CSS SHA-256 digest.
-5. Run `python3 .github/scripts/stage_site.py` into a new, disposable `_site` directory.
-6. Review the staged page and verify it contains only the approved file list.
-7. Merge through the protected main-branch PR workflow.
-8. Confirm `publish-pages` deployed that revision, not merely that CI passed.
-9. Compare public responses with the staged bytes; expect excluded development paths to return 404.
+4. Run `python3 .github/scripts/stage_site.py` into a new, disposable `_site` directory.
+5. Review the staged page and verify it contains only the approved file list.
+6. Merge through the protected main-branch PR workflow.
+7. Confirm `publish-pages` deployed that revision, not merely that CI passed.
+8. Compare public responses with the staged bytes. Excluded development paths and unknown
+   addresses must return status 404 and show the site's own error page.
 
 The Pages source is GitHub Actions (`build_type=workflow`). The protected
 `github-pages` environment allows main only. Public files are copied, not built
@@ -18,6 +18,19 @@ by a static-site generator. Do not upload the repository root or weaken the
 allowlist to repair a missing asset. A default `_site` already present must be
 reviewed and intentionally removed by its owner or a fresh checkout used; the
 staging program never removes or overwrites it.
+
+GitHub documents `404.html` for sites published from a branch and does not mention
+workflow artifacts. Step 8 is therefore the only evidence that the error page works.
+
+## Renew security.txt
+
+`.well-known/security.txt` must carry one expiry date (RFC 9116). An expired file, or a
+date more than a year ahead, fails the gate and so blocks publication. The weekly link
+check already fails 45 days before the date. To renew the file, confirm that its contacts
+still work and set `Expires` to less than a year ahead.
+
+GitHub disables scheduled workflows in a public repository after 60 days without
+activity, so keep a reminder that does not depend on the weekly check.
 
 ## Check retrieval separately
 
@@ -57,18 +70,24 @@ irretrievably deleted. Public repository documentation should discuss technical
 changes without repeating private biographical context or obsolete personal
 claims. Adding a caveat to a public document is not access control.
 
-## Verification limits (2026-10-26)
+## What the checks cover
 
-The static profile check compares shared statements, not their truth or every
-possible contradiction. Link checks cover the declared pages, srcset candidates,
-manifest icons and destination fragments. Contrast checks require supported hex
-colours and all 40 declared pairs; unsupported syntax fails rather than skips.
-CSP hashes are checked against the effective directive for inline script/style
-elements, including elements with attributes. Regression fixtures run in CI.
-External 403/429/999 responses are inconclusive, not confirmed working links.
-Manual browser checks remain necessary for rendering and accessibility.
+The profile check compares shared statements, not their truth. It refuses unreviewed keys
+in `profile.json` and the JSON-LD, but claims added to the text formats still need a human
+reader. Link checks cover the declared pages, srcset candidates, manifest icons, preview
+images, the sitemap and destination fragments. Contrast checks require supported hex
+colours and every declared pair; unsupported syntax and colours outside the palettes
+fail rather than skip. The CSP of every page must equal the reviewed policy, an inline
+script needs its hash there, and inline styles are refused. Regression fixtures run in
+CI. External 403/429/999 responses are inconclusive, not confirmed working links.
 
-The legal notice now describes observed page behaviour and GitHub's published
+Manual browser checks remain necessary for rendering and accessibility: narrow screens,
+enlarged text, light, dark, higher-contrast and forced colours, print, keyboard use and
+no JavaScript.
+
+## Legal notice
+
+The legal notice describes observed page behaviour and GitHub's published
 hosting practices without a categorical ECG exemption. This is not a legal
 applicability or GDPR-compliance determination. Before expanding the notice to
 cover correspondence, establish the actual mail provider, processing and retention;
@@ -78,20 +97,3 @@ applicability before adding commercial services or other materially different us
 Source references checked on 2026-10-26:
 - https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection
 - https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
-
-## Validation entry point and presentation maintenance (2026-10-26)
-
-The complete source gate is `.github/scripts/validate_site.py`. Its exact HTML
-validator pin is maintained by Renovate. The Pages package step and PR workflow
-call this entry point; staged references, CSP and stylesheet digest are checked
-again against the artifact. No build, generator or browser dependency is added.
-
-A stylesheet content edit without matching version URLs is now a gate failure.
-The project grid uses 28%/72% desktop tracks and still stacks at the existing
-mobile breakpoint. The preceding professional introduction avoids repeating the
-integration capability. The legal page does not preload an unused mono font,
-and both pages use the same Open Graph locale.
-
-Viewport/media emulation is unavailable in the current browser connection.
-Desktop inspection is not a substitute for the outstanding narrow-screen,
-enlarged-text, dark/high-contrast, print and no-JavaScript runtime checks.

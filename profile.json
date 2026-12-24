@@ -8,6 +8,12 @@
     "handle": "rmednitzer",
     "headline": "Senior Systems & Platform Engineer",
     "specialisation": "Systems integration and reliable operations",
+    "focusLine": [
+      "Systems integration",
+      "Reliable operations",
+      "AI in operations"
+    ],
+    "intro": "I like understanding how things work, especially where technologies and disciplines meet.",
     "location": {
       "city": "Vienna",
       "country": "Austria",

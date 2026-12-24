@@ -38,3 +38,7 @@ surface is zero and there is nothing to build or break.
 ## Implementation amendment (2026-10-26)
 
 The site has no application package dependencies. CI does execute third-party tooling and official actions, so the earlier zero-surface wording must not be read as a current supply-chain assurance claim. ADR 0009 introduced CI; ADR 0011 introduced allowlisted packaging. No application compilation or generator has been added.
+
+## Implementation amendment (2026-12-24)
+
+The footer-year script is removed. The site contains no JavaScript; JSON-LD blocks are data. See ADR 0012.

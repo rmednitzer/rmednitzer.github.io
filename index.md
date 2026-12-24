@@ -2,6 +2,8 @@
 
 Senior Systems & Platform Engineer · Vienna, Austria
 
+Systems integration · Reliable operations · AI in operations
+
 I like understanding how things work, especially where technologies and disciplines meet.
 
 ## Professional work
