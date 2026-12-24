@@ -51,6 +51,10 @@ JSON_LD_KEYS = {tuple(path.split('.')) for path in '''
 '''.split()}
 
 
+# These elements do not separate words. A link before a full stop leaves the sentence as it was.
+INLINE = set('a abbr b bdi bdo cite code data del dfn em i ins kbd mark q s samp small span strong sub sup time u var wbr'.split())
+
+
 def key_paths(node: object, path: tuple = ()):
     """Yield the full path of every key. List items share the path of their list."""
     if isinstance(node, dict):
@@ -88,6 +92,7 @@ class ProfilePage(HTMLParser):
 
     def handle_starttag(self, tag: str, attributes: list[tuple[str, str | None]]) -> None:
         a = {key: value or '' for key, value in attributes}
+        self.separate(tag)
         if 'style' in a or tag == 'style':
             self.remote_embeds.append('inline style')
         if tag == 'link' and a.get('rel') == 'stylesheet':
@@ -128,7 +133,12 @@ class ProfilePage(HTMLParser):
             if url.startswith(('https://', 'http://', '//')):
                 self.remote_embeds.append(url)
 
+    def separate(self, tag: str) -> None:
+        if tag not in INLINE:
+            self.visible.append(' ')
+
     def handle_endtag(self, tag: str) -> None:
+        self.separate(tag)
         if tag == 'title':
             self.in_title = False
         if tag == 'body':
@@ -158,7 +168,7 @@ def validate(root: Path) -> list[str]:
     html = (root / 'index.html').read_text(encoding='utf-8')
     page = ProfilePage()
     page.feed(html)
-    visible = ' '.join(' '.join(page.visible).split())
+    visible = ' '.join(''.join(page.visible).split())
     canonical = profile['canonicalUrl']
     description = person['description']
     expected_title = person['name'] + ' | ' + person['headline']
@@ -182,7 +192,8 @@ def validate(root: Path) -> list[str]:
     for crawler in ('robots', 'googlebot', 'bingbot'):
         directives = re.split(r'[\s,]+', page.meta.get(crawler, '').lower())
         check(not {'noindex', 'none'} & set(directives), f'Profile unexpectedly excludes indexing: {crawler}')
-    check(page.dates == [profile['lastReviewed']], 'Visible review date differs from structured profile')
+    check(page.dates == [profile['lastReviewed']],
+          'index.html needs exactly one <time>, the review date from profile.json')
     unknown = unreviewed(profile, PROFILE_KEYS)
     check(not unknown, f'Unreviewed profile keys: {unknown}')
     check('unsafe-inline' not in page.meta.get('Content-Security-Policy', ''), 'CSP allows unsafe inline content')
