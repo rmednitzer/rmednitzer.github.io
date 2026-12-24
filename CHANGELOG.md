@@ -10,7 +10,7 @@ history; this is not a history rewrite or an erasure claim.
 
 ## 2026-12-24 — Evidence layout, no scripts, stricter validation
 
-- Redesign all pages around one line: a statement on the left, what backs or limits it on the right (ADR 0012). New palettes keep all text at 7:1 or better in dark, light, higher-contrast and print; forced colours and print have their own rules.
+- Redesign all pages around one line: a statement on the left, what backs or limits it on the right (ADR 0012). New palettes keep all text at 7:1 or better in dark, light, higher-contrast and print; forced colours and print have their own rules. Enlarged text is limited by the width of its column, so the longest words stay in one piece on narrow screens.
 - Remove the copyright year from the footers and with it the only script. No page contains executable code, and the CSP allows none. The profile states its copyright and review date in one line.
 - Add an error page (`404.html`), a 1200 × 630 link preview image, and icons in the new colours; `favicon.ico` now holds 16 and 32 px images.
 - Stop publishing DM Mono 500 and `favicon-32.png`, which no page uses.

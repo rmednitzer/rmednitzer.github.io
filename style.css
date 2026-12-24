@@ -14,7 +14,8 @@
   --font-body: 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
   --gap: 1rem;
-  --gutter: max(1.25rem, (100% - 72rem) / 2);
+  --gutter: max(min(1.25rem, 6.25vw), (100% - 72rem) / 2);
+  --room: calc(100vw - 2 * min(1.25rem, 6.25vw));
   color-scheme: dark light;
 }
 @media (prefers-color-scheme: light) {
@@ -34,11 +35,14 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { display: grid; grid-template: 1fr auto / minmax(0, 1fr); min-height: 100svh; margin: 0; background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.65 var(--font-body); overflow-wrap: break-word; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
-/* The negative margins cancel the capitals' side bearing, so headings and text share an edge. */
+/* The negative margins cancel the capitals' side bearing, so headings and text share an edge.
+   --room is the width of a column. Divided by the width of the longest word in em, plus a
+   little for a scroll bar, it limits enlarged text so that the word stays in one piece.
+   At the default size it has no effect on a screen. */
 h1, h2, h3 { color: var(--fg-strong); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
 h1 { margin-left: -.055em; font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem); }
-h2 { margin-left: -.04em; font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); }
-h3, .row h2 { margin-left: 0; font-size: 1.3125rem; font-weight: 500; line-height: 1.35; letter-spacing: -.005em; }
+h2 { margin-left: -.04em; font-size: min(clamp(2rem, 1.4rem + 2.2vw, 3rem), var(--room) / 5.7); }
+h3, .row h2 { margin-left: 0; font-size: min(1.3125rem, var(--room) / 7.8); font-weight: 500; line-height: 1.35; letter-spacing: -.005em; }
 p { text-wrap: pretty; }
 .lead, .hero-intro { text-wrap: balance; }
 p + p { margin-top: 1em; }
@@ -57,14 +61,14 @@ a.sr-only:focus { position: fixed; top: .75rem; left: .75rem; width: auto; heigh
 .page { position: relative; container-type: inline-size; }
 .hero, .site-nav, .section, .breadcrumb, footer { padding-inline: var(--gutter); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem var(--gap); }
-.lead { font-size: 1.1875rem; line-height: 1.55; color: var(--fg-strong); }
+.lead { font-size: min(1.1875rem, var(--room) / 7.8); line-height: 1.55; color: var(--fg-strong); }
 .label { color: var(--muted); font-size: .9375rem; }
 
 /* Name and face share a row wherever both fit. The portrait is as tall as the name: one line
    (.94em) plus one cap height (.70em). The margins trim the space above the capitals and
    below the last baseline, so both start and end on the same lines. The largest name is
    2.5 times the smallest, so in windows from 800 px browser zoom can still double it. */
-.hero { --name: min(clamp(2.75rem, 13.5vw, 5rem), 20vw); --face: calc(1.64 * var(--name)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem .75rem; padding-top: 1.75rem; }
+.hero { --name: min(clamp(2.75rem, 13.5vw, 5rem), var(--room) / 4.7); --face: calc(1.64 * var(--name)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem .75rem; padding-top: 1.75rem; }
 .hero > * { flex: 1 1 100%; min-width: 0; }
 .mark { display: none; color: var(--accent); fill: currentColor; }
 .hero h1 { flex: 0 1 min-content; width: min-content; font-size: var(--name); line-height: .94; margin-block: -.14em -.1em; }
@@ -73,8 +77,8 @@ a.sr-only:focus { position: fixed; top: .75rem; left: .75rem; width: auto; heigh
 .hero-identity { color: var(--muted); }
 .hero-identity p { margin: 0; }
 .hero-role { font-size: 1.3125rem; line-height: 1.4; font-weight: 500; color: var(--fg-strong); }
-.hero-focus span { display: inline-block; }
-.hero-intro { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); line-height: 1.35; color: var(--fg-strong); }
+.hero-focus span, .together { display: inline-block; }
+.hero-intro { font-size: min(clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem), var(--room) / 6.9); line-height: 1.35; color: var(--fg-strong); }
 .contact-links { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.25rem, 100%), 1fr)); gap: .5rem; }
 .contact-links a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 1rem; min-height: 3rem; border: 1px solid var(--edge); color: var(--fg-strong); font-weight: 500; text-decoration: none; }
 .contact-links a:hover { border-color: var(--accent); text-decoration: underline; }
@@ -98,20 +102,20 @@ a.sr-only:focus { position: fixed; top: .75rem; left: .75rem; width: auto; heigh
 .account { position: relative; }
 .account-head { display: none; }
 .proof .label { display: block; }
-.proof a { --reach: calc(100% - .5rem); position: relative; display: block; min-height: 2.75rem; padding-left: 2.75rem; font-size: 1.1875rem; font-weight: 500; line-height: 1.35; }
+.proof a { --arm: min(2.75rem, 13.75vw); --reach: calc(100% - .5rem); position: relative; display: block; min-height: 2.75rem; padding-left: var(--arm); font-size: min(1.1875rem, (var(--room) - var(--arm)) / 7.7); font-weight: 500; line-height: 1.35; }
 .proof a:hover { --reach: 100%; }
-.proof a::before { content: ""; position: absolute; top: calc(.675em - 7px); left: 0; width: 2.75rem; height: 14px; background: var(--accent); clip-path: polygon(4px 0, 12px 0, 15.5px 6px, var(--reach) 6px, var(--reach) 8px, 15.5px 8px, 12px 14px, 4px 14px, 0 7px); print-color-adjust: exact; }
+.proof a::before { content: ""; position: absolute; top: calc(.675em - 7px); left: 0; width: var(--arm); height: 14px; background: var(--accent); clip-path: polygon(4px 0, 12px 0, 15.5px 6px, var(--reach) 6px, var(--reach) 8px, 15.5px 8px, 12px 14px, 4px 14px, 0 7px); print-color-adjust: exact; }
 
 .band { background: var(--bg-surface); }
 .project { margin-top: 3rem; }
 .project header { row-gap: .25rem; color: var(--muted); }
-.project h3 { font: 400 clamp(1.75rem, 1rem + 3vw, 3rem)/max(1.15em, 2.75rem) var(--font-mono); letter-spacing: -.045em; }
+.project h3 { font: 400 min(clamp(1.75rem, 1rem + 3vw, 3rem), var(--room) / 5.4)/max(1.15em, 2.75rem) var(--font-mono); letter-spacing: -.045em; }
 .project h3 a { display: block; width: fit-content; max-width: 100%; min-height: 2.75rem; color: inherit; text-decoration-color: var(--accent); }
 .project .account { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 2px solid var(--accent); }
 .bounds p { margin: 0; }
 .bounds .proof { margin-top: .75rem; }
 .band .rows { margin-top: 3.5rem; }
-.essay { font-size: 1.1875rem; }
+.essay { font-size: min(1.1875rem, var(--room) / 7.8); }
 
 /* A double rule closes the books. */
 footer { padding-block: 2rem 2.5rem; border-top: 4px double var(--edge); color: var(--muted); }
@@ -126,7 +130,7 @@ footer nav a, .breadcrumb a { display: inline-flex; align-items: center; min-wid
 }
 /* Two sides, each at least as wide as a phone screen. Paper gets the same layout. */
 @media (min-width: 48em), print {
-  :root { --gap: 3rem; --gutter: max(2rem, (100% - 72rem) / 2); }
+  :root { --gap: 3rem; --gutter: max(2rem, (100% - 72rem) / 2); --room: calc(50vw - 2rem - var(--gap) / 2); }
   .split { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; }
   .page::before, .account::before { content: ""; position: absolute; top: 5rem; bottom: 0; left: 50%; margin-left: -.5px; border-left: 1px solid var(--line); pointer-events: none; }
   .account::before { top: 0; margin-left: -1px; border-left: 2px solid var(--accent); }
@@ -135,7 +139,7 @@ footer nav a, .breadcrumb a { display: inline-flex; align-items: center; min-wid
      it. A wider name, for example with extra letter spacing, takes room from the right side;
      the lines below it keep to the left half. Positioning keeps the name and the links
      above the seam where they cross it. */
-  .hero { --name: min(9.6vw, 6.875rem); --face: min(max(1.64 * var(--name), 9.25rem), 48%); display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr); gap: 2.5rem var(--gap); padding-top: 7rem; }
+  .hero { --name: min(9.6vw, 6.875rem, var(--room) / 4.38); --face: min(max(1.64 * var(--name), 9.25rem), 48%); display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr); gap: 2.5rem var(--gap); padding-top: 7rem; }
   .hero h1, .contact-links { position: relative; }
   .portrait, .contact-links { grid-area: 1 / 2; }
   .hero-identity, .hero-intro { grid-row: 2; align-self: baseline; }
@@ -150,7 +154,7 @@ footer nav a, .breadcrumb a { display: inline-flex; align-items: center; min-wid
   .account-head { display: grid; padding-bottom: .75rem; border-bottom: 2px solid var(--accent); color: var(--fg-strong); font-weight: 500; }
   .account-head + .row { border-top: 0; }
   .account .row .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .proof a { padding: 0; }
+  .proof a { --arm: 0px; padding: 0; }
   .proof a::before { left: calc(var(--gap) / -2 - 8px); width: calc(var(--gap) / 2 + 8px); }
   .breadcrumb { padding: 2.9rem calc(50% + 2.25rem) 0 var(--gutter); }
   .breadcrumb ~ main { padding-top: .35rem; }

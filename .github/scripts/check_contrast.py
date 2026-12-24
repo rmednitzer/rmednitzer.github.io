@@ -61,6 +61,8 @@ PAINTS = re.compile(r'(?:^all|color|background|border|border-(?:top|right|bottom
                     r'decoration|emphasis|(?:^|column-|row-)rule|image|image-source|mask)$')
 OPAQUE = re.compile(r'#(?:[0-9a-f]{3}){1,2}', re.I)
 LITERAL = re.compile(r'#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(', re.I)
+# An image brings its own colours, whichever property it comes through.
+IMAGE = re.compile(r'\b(?:url|image|image-set|cross-fade|element|paint|(?:\w+-)+gradient)\(', re.I)
 # Words that bring in no colour of their own. "revert" would: the browser's blue for links.
 KEYWORDS = set('''
     none auto inherit unset transparent currentcolor
@@ -119,12 +121,16 @@ def stray_colours(css: str, colours: set, checked_blocks: set) -> list[str]:
                         for literal in LITERAL.findall(value))
         if re.search('opacity|blend', prop):
             failures.append(f'{where} changes colours in a way this check cannot measure')
+        if IMAGE.search(value):
+            failures.append(f'{where} contains an image, a gradient or url(), whose colours this check cannot measure. '
+                            'Fonts belong in fonts/fonts.css')
+            continue
         if not PAINTS.search(prop):
             continue
         if set(re.findall(r'var\(\s*(--[\w-]+)', value, re.I)) - (text if is_text else colours):
             failures.append(f'{where} is not a palette token checked for this use')
         words = re.findall(r'(?<![\w#.-])[a-z][\w-]*',
-                           re.sub(r'var\(\s*--[\w-]+|!\s*important|(?<=url)\([^)]*\)', '', value.lower()))
+                           re.sub(r'var\(\s*--[\w-]+|!\s*important', '', value.lower()))
         if unknown := set(words) - (KEYWORDS - {'transparent'} if is_text else KEYWORDS):
             failures.append(f'{where} contains {sorted(unknown)}; use a token. System colours belong in the '
                             'forced-colours block. A word that names no colour can join KEYWORDS in check_contrast.py')
@@ -196,7 +202,7 @@ def main() -> int:
     failures.extend(stray_colours(css, colours, blocks))
     if re.sub(r'@font-face\s*\{[^{}]*\}', '', font_css).strip():
         failures.append(f'{FONT_CSS}: only @font-face rules belong here; styles go to {CSS}')
-    if 'dark' in resolved and 'light' in resolved:
+    if all('--bg' in resolved.get(name, {}) for name in ('dark', 'light')):
         failures.extend(theme_colours(resolved))
     if failures:
         print('\n'.join(failures))

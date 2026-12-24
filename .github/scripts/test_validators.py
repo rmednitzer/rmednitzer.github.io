@@ -178,6 +178,13 @@ class ValidatorTests(unittest.TestCase):
                 self.edit_profile(*steps, value)
                 self.assert_drift('index.html', 'index.md', 'llms.txt')
 
+    def test_markup_inside_a_shared_statement(self):
+        self.edit_profile('person', 'intro', 'Synthetic words meet, here.')
+        for markup in ('<p>Synthetic <em>words</em> <a href="#content">meet</a>, here.</p>', '<p>Synthetic</p><p>words meet, here.</p>'):
+            with self.subTest(markup=markup), self.restored('index.html'):
+                self.mutate('index.html', '</main>', markup + '</main>')
+                self.assertFalse(any('index.html' in failure for failure in profile.validate(self.root)))
+
     def test_srcset_missing_file(self):
         self.mutate('legal.html', '</main>', '<img srcset="/fixture.webp 1x, /missing.webp 2x" alt=""></main>')
         self.assert_refused('check_links.py', 'legal.html: /missing.webp does not resolve to a file')
@@ -233,6 +240,7 @@ class ValidatorTests(unittest.TestCase):
                 ('--bg-surface', '#777777', ' on --bg-surface (#777777) is '),
                 ('--bg-surface', 'rgb(0 0 0)', 'dark: unsupported colour syntax for --bg-surface'),
                 ('--bg-surface', '', 'dark: --fg or --bg-surface is undefined'),
+                ('--bg', '', 'dark: --fg or --bg is undefined'),
                 ('--muted', '', 'dark: --muted or --bg is undefined')):
             with self.subTest(token=token, value=value), self.restored('style.css'):
                 self.redefine(token, value)
@@ -268,6 +276,9 @@ class ValidatorTests(unittest.TestCase):
                 ('main { --muted: var(--edge); }', 'redefines a token'),
                 ('@media (prefers-contrast: less) { :root { --muted: var(--edge); } }', 'redefines a token'),
                 ('p { opacity: .5; }', 'cannot measure'),
+                *((f'p::before {{ {image}; }}', 'contains an image, a gradient or url()') for image in (
+                    'content: url(/x.svg)', 'content: conic-gradient(red, blue)', 'list-style: URL(/x.svg)', 'cursor: url(/x.svg), auto',
+                    'background: repeating-linear-gradient(red, blue)', 'mask: image-set("/x.svg" 1x)')),
                 ('p { mix-blend-mode: screen; }', 'cannot measure')):
             with self.subTest(rule=rule), self.restored('style.css'):
                 self.append('style.css', rule)
@@ -599,9 +610,10 @@ class ValidatorTests(unittest.TestCase):
                 self.assertIn(message, profile.validate(self.root))
 
     def test_review_date_and_indexing(self):
-        with self.restored('index.html'):
-            self.mutate('index.html', '<time datetime="', '<time datetime="1')
-            self.assertIn('Visible review date differs from structured profile', profile.validate(self.root))
+        for old, new in (('<time datetime="', '<time datetime="1'), ('</main>', '<time datetime="2016">x</time></main>')):
+            with self.subTest(new=new), self.restored('index.html'):
+                self.mutate('index.html', old, new)
+                self.assertIn('index.html needs exactly one <time>, the review date from profile.json', profile.validate(self.root))
         for crawler, directive in (('robots', 'noindex'), ('googlebot', 'none'), ('bingbot', 'nofollow,NOINDEX')):
             with self.subTest(crawler=crawler), self.restored('index.html'):
                 self.mutate('index.html', '</head>', f'<meta name="{crawler}" content="{directive}"></head>')
@@ -657,7 +669,7 @@ class ValidatorTests(unittest.TestCase):
             with self.subTest(status=status), patch.object(links, 'check_security_txt', return_value=[]), \
                     patch.object(links, 'PAGES', ('index.html',)), patch.object(links, 'references', return_value=[url]), \
                     patch.object(links.urllib.request, 'urlopen', side_effect=error), \
-                    contextlib.redirect_stdout(io.StringIO()) as output:
+                    contextlib.chdir(self.root), contextlib.redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(links.check_external(), [])
                 self.assertIn(f'inconclusive  {status}', output.getvalue())
                 self.assertNotIn('  ok ', output.getvalue())
@@ -668,7 +680,8 @@ class ValidatorTests(unittest.TestCase):
                                (links.urllib.error.URLError('synthetic'), 'URLError: ')):
             with self.subTest(message=message), patch.object(links, 'check_security_txt', return_value=[]), \
                     patch.object(links, 'PAGES', ('index.html',)), patch.object(links, 'references', return_value=[url]), \
-                    patch.object(links.urllib.request, 'urlopen', side_effect=error), contextlib.redirect_stdout(io.StringIO()):
+                    patch.object(links.urllib.request, 'urlopen', side_effect=error), \
+                    contextlib.chdir(self.root), contextlib.redirect_stdout(io.StringIO()):
                 (failure,) = links.check_external()
                 self.assertTrue(failure.startswith(f'index.html: {url} -> {message}'), failure)
 
