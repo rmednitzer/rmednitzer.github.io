@@ -13,7 +13,57 @@ from pathlib import Path
 from xml.etree import ElementTree
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[2]
+from stage_site import PAGES, ROOT
+
+# Every key the structured formats may contain, as full paths. A new key publishes a new
+# kind of fact, so it needs a decision here and not only an edit of the data.
+PROFILE_KEYS = {tuple(path.split('.')) for path in '''
+    format formatVersion lastReviewed canonicalUrl
+    person person.name person.handle person.headline person.specialisation
+    person.focusLine person.intro person.summary person.description
+    person.professionalFocus person.interests person.outlook person.personalPerspective
+    person.location person.location.city person.location.country person.location.countryCode
+    person.profiles person.profiles.website person.profiles.github person.profiles.linkedin
+    professionalWork professionalWork.background professionalWork.approach
+    professionalWork.capabilities professionalWork.capabilities.area
+    professionalWork.capabilities.description
+    workingPrinciples workingPrinciples.introduction workingPrinciples.principles
+    workingPrinciples.principles.principle workingPrinciples.principles.description
+    workingPrinciples.principles.evidenceLabel workingPrinciples.principles.evidenceUrl
+    featuredProjects featuredProjects.name featuredProjects.url featuredProjects.statusUrl
+    featuredProjects.classification featuredProjects.reasonFeatured featuredProjects.boundary
+    personalLab personalLab.classification personalLab.description
+    interpretation interpretation.interestPolicy interpretation.privacyBoundary
+    interpretation.projectExperienceBoundary
+'''.split()}
+JSON_LD_KEYS = {tuple(path.split('.')) for path in '''
+    @context @type @id name url description inLanguage dateCreated dateModified
+    publisher publisher.@id
+    itemListElement itemListElement.@type itemListElement.position itemListElement.name
+    itemListElement.item
+    mainEntity mainEntity.@type mainEntity.@id mainEntity.name mainEntity.givenName
+    mainEntity.familyName mainEntity.alternateName mainEntity.jobTitle mainEntity.description
+    mainEntity.url mainEntity.email mainEntity.sameAs mainEntity.knowsAbout
+    mainEntity.image mainEntity.image.@type mainEntity.image.url mainEntity.image.width
+    mainEntity.image.height
+    mainEntity.address mainEntity.address.@type mainEntity.address.addressLocality
+    mainEntity.address.addressCountry
+'''.split()}
+
+
+def key_paths(node: object, path: tuple = ()):
+    """Yield the full path of every key. List items share the path of their list."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield (*path, key)
+            yield from key_paths(value, (*path, key))
+    elif isinstance(node, list):
+        for item in node:
+            yield from key_paths(item, path)
+
+
+def unreviewed(node: object, reviewed: set) -> list[str]:
+    return sorted('.'.join(path) for path in set(key_paths(node)) - reviewed)
 
 
 class ProfilePage(HTMLParser):
@@ -30,7 +80,11 @@ class ProfilePage(HTMLParser):
         self.in_title = False
         self.in_body = False
         self.hidden_depth = 0
+        self.concealed: list[str] = []
+        self.dates: list[str] = []
         self.remote_embeds: list[str] = []
+        self.json_ld: list[str] = []
+        self.in_json_ld = False
 
     def handle_starttag(self, tag: str, attributes: list[tuple[str, str | None]]) -> None:
         a = {key: value or '' for key, value in attributes}
@@ -39,6 +93,11 @@ class ProfilePage(HTMLParser):
         if tag == 'link' and a.get('rel') == 'stylesheet':
             if urlsplit(a.get('href', '')).path not in ('/style.css', '/fonts/fonts.css'):
                 self.remote_embeds.append('unexpected stylesheet')
+        if ('hidden' in a or 'popover' in a or tag in ('datalist', 'details', 'dialog', 'noscript', 'template') or
+                'sr-only' in a.get('class', '').split() and a.get('href') != '#content'):
+            self.concealed.append(tag)
+        if tag == 'time':
+            self.dates.append(a.get('datetime', ''))
         if 'id' in a:
             self.ids.append(a['id'])
         if tag == 'section' and 'id' in a:
@@ -57,6 +116,9 @@ class ProfilePage(HTMLParser):
             self.in_body = True
         if tag in ('script', 'style'):
             self.hidden_depth += 1
+        if tag == 'script' and a.get('type', '').strip().lower() == 'application/ld+json':
+            self.in_json_ld = True
+            self.json_ld.append('')
         if tag in ('iframe', 'object', 'embed') or (tag == 'script' and a.get('src')):
             self.remote_embeds.append(tag)
         if tag in ('img', 'source', 'link'):
@@ -73,8 +135,11 @@ class ProfilePage(HTMLParser):
             self.in_body = False
         if tag in ('script', 'style'):
             self.hidden_depth -= 1
+            self.in_json_ld = False
 
     def handle_data(self, text: str) -> None:
+        if self.in_json_ld:
+            self.json_ld[-1] += text
         if self.in_title:
             self.title.append(text)
         if self.in_body and not self.hidden_depth:
@@ -111,7 +176,15 @@ def validate(root: Path) -> list[str]:
     check('#content' in page.hrefs and 'content' in page.ids, 'Skip navigation is missing')
     check(not page.remote_embeds, 'Unexpected remote resource or embedded widget')
     check(person['headline'] in visible and person['name'] in visible, 'Identity absent from visible content')
-    check('noindex' not in page.meta.get('robots', '').lower(), 'Profile unexpectedly excludes indexing')
+    # Statements count as visible below, so nothing but the skip link may be out of sight. This
+    # reads the markup only: a class that the stylesheet hides goes unnoticed here.
+    check(not page.concealed, 'Hidden or collapsed elements do not count as visible content')
+    for crawler in ('robots', 'googlebot', 'bingbot'):
+        directives = re.split(r'[\s,]+', page.meta.get(crawler, '').lower())
+        check(not {'noindex', 'none'} & set(directives), f'Profile unexpectedly excludes indexing: {crawler}')
+    check(page.dates == [profile['lastReviewed']], 'Visible review date differs from structured profile')
+    unknown = unreviewed(profile, PROFILE_KEYS)
+    check(not unknown, f'Unreviewed profile keys: {unknown}')
     check('unsafe-inline' not in page.meta.get('Content-Security-Policy', ''), 'CSP allows unsafe inline content')
     check('interests' in page.sections and '#interests' in page.hrefs,
           'Personal interests must remain a directly linked section')
@@ -133,12 +206,16 @@ def validate(root: Path) -> list[str]:
         check(not recruitment.search((root / filename).read_text(encoding='utf-8')),
               f'{filename}: public recruitment wording reintroduced')
         content = (root / filename).read_text(encoding='utf-8')
-        check(not re.search(r'(?m)^#{1,3} (?:Professional experience|Education|Employment history)', content),
+        check(not re.search(r'(?mi)^#{1,6} (?:professional experience|work experience|education|employment|career)', content),
               f'{filename}: detailed CV section reintroduced')
 
-
-    blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
-    pages = [b for b in blocks if b.get('@type') == 'ProfilePage']
+    for filename in PAGES:
+        other = ProfilePage()
+        other.feed((root / filename).read_text(encoding='utf-8'))
+        unknown = unreviewed([json.loads(block) for block in other.json_ld], JSON_LD_KEYS)
+        check(not unknown, f'{filename}: unreviewed JSON-LD keys: {unknown}')
+    blocks = [json.loads(block) for block in page.json_ld]
+    pages = [b for b in blocks if isinstance(b, dict) and b.get('@type') == 'ProfilePage']
     check(len(pages) == 1, 'Expected one ProfilePage JSON-LD block')
     if pages:
         entity = pages[0]['mainEntity']
@@ -157,7 +234,8 @@ def validate(root: Path) -> list[str]:
         text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
         return ' '.join(text.split())
 
-    shared = [profile['professionalWork']['background'],
+    shared = [' · '.join(person['focusLine']), person['intro'],
+              profile['professionalWork']['background'],
               profile['professionalWork']['approach'],
               profile['interpretation']['projectExperienceBoundary'],
               profile['personalLab']['description'], *person['personalPerspective']]
@@ -209,6 +287,7 @@ def validate(root: Path) -> list[str]:
     check(not any('open.spotify.com' in url for url in page.hrefs), 'Removed listening profile reintroduced')
     manifest = json.loads((root / 'site.webmanifest').read_text(encoding='utf-8'))
     check(manifest['description'] == description, 'Manifest description mismatch')
+    check(manifest['name'] == f"{person['name']} · {person['headline']}", 'Manifest name mismatch')
     sitemap = ElementTree.parse(root / 'sitemap.xml')
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     home = [url for url in sitemap.findall('s:url', ns) if url.findtext('s:loc', namespaces=ns) == canonical]
@@ -220,7 +299,7 @@ def main() -> int:
     try:
         failures = validate(ROOT)
     except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError) as exc:
-        print(f'Profile validation failed: {exc}', file=sys.stderr)
+        print(f'Profile validation failed: {type(exc).__name__}: {exc}', file=sys.stderr)
         return 1
     if failures:
         print('\n'.join(failures), file=sys.stderr)

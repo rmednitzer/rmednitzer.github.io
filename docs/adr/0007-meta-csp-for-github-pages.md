@@ -56,3 +56,11 @@ stays an accepted residual (documented in the audit register, S-01).
 ## Implementation amendment (2026-10-26)
 
 There are no inline style blocks or style hashes in the current pages. The year script retains its hash. Validation parses inline executable elements with attributes, excludes JSON-LD data, and checks the effective script-src-elem/style-src-elem directive or its fallback. This prevents stale hashes from escaping the gate merely by adding an element attribute; it is not a complete browser CSP implementation.
+
+## Implementation amendment (2026-12-24)
+
+The footer-year script is removed, so no page contains executable code. The policy has no `script-src` any more: `default-src 'none'` blocks every script, and the JSON-LD data blocks are unaffected. The current policy on every page, including the error page, is `default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'`.
+
+`check_csp_hashes.py` used to look only for missing hashes and accepted a wider policy. It now compares the directives of every page with this set, requires the policy before the first resource, and refuses inline styles as well as remote addresses in `src`, `srcset`, `poster` and loading `link` elements. The hash of a reviewed inline script remains possible.
+
+A meta element cannot deliver HSTS, `X-Content-Type-Options`, `frame-ancestors`, violation reports or `Cross-Origin-Opener-Policy` (OWASP ASVS 5.0.0, requirements 3.4.1, 3.4.4, 3.4.6, 3.4.7 and 3.4.8), and this repository cannot set response headers on GitHub Pages. Requirement 3.4.3 asks for the policy itself in a response header, so a meta element does not meet it to the letter. That is accepted residual risk for a site without input, sessions or scripts. Headers that GitHub sends on its own were not assessed. The referrer policy (3.4.5) is set in every page.

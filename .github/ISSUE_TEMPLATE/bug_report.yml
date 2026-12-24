@@ -15,6 +15,7 @@ body:
       options:
         - / (index)
         - /legal
+        - Error page (404)
         - Other or site-wide
     validations:
       required: true

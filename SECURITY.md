@@ -4,9 +4,8 @@
 
 Use [GitHub private vulnerability reporting](https://github.com/rmednitzer/rmednitzer.github.io/security/advisories/new).
 Do not post exploit payloads, secrets, personal data or sensitive operational
-details in public issues. If private reporting is unavailable, use an existing
-maintainer security contact where published; otherwise request a private channel
-with a minimal, non-sensitive issue. Do not assume an invented email address works.
+details in public issues. If private reporting is unavailable, use the e-mail contact
+in [.well-known/security.txt](.well-known/security.txt).
 
 Include the affected revision/version and paths, prerequisites and trust boundary,
 expected versus actual behavior, a minimal sanitized reproduction, impact and any
@@ -15,9 +14,8 @@ scope: coordinate upstream as appropriate without delaying notification here.
 This policy does not authorize testing third-party or live deployments, service
 disruption, credential use, persistence or access to other people's data.
 
-Existing response targets are retained below as maintainer goals, not guaranteed
-service levels. Coordinate disclosure and advisory timing with the maintainer;
-urgent active exploitation or credential exposure should be identified immediately.
+Coordinate disclosure and advisory timing with the maintainer; urgent active
+exploitation or credential exposure should be identified immediately.
 
 ## Contributor security requirements
 
