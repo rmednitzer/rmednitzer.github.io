@@ -2,18 +2,17 @@
 
 Static personal website: **[rmednitzer.github.io](https://rmednitzer.github.io/)**.
 
-A personal introduction bringing together practical systems engineering, working habits with public evidence, independent AI-assisted projects and interests in technology, science fiction and music. Professional work, working habits, projects and interests each have a dedicated section. The two featured projects are **relay-shell** and **osint-workbench**. Professional experience, private experiments and personal interests remain distinct.
+One short page about me: work, interests and lab. The projects it mentions are documented in their own repositories.
 
 ## Site
 
-- `index.html`: canonical public profile and matching Person/ProfilePage JSON-LD.
+- `index.html`: the personal page, with matching Person/ProfilePage JSON-LD.
 - `legal.html`: legal notice and privacy information.
 - `404.html`: error page.
-- `style.css`: shared layout, dark/light/high-contrast/print styles. [ADR 0012](docs/adr/0012-evidence-layout-without-scripts.md) explains the layout.
-- `social-card.png`: link preview image, rendered from `docs/design/social-card.html`.
-- `index.md`, `llms.txt`, `profile.json`: alternative public profile formats. They carry the same factual boundaries; they are not a promise of indexing or AI-search placement.
+- `style.css`: shared layout, dark/light/high-contrast/print styles. [ADR 0013](docs/adr/0013-plain-personal-page.md) explains the layout.
+- `index.md`: the same text as Markdown. `llms.txt` links to the formats, and `profile.json` holds the structured facts. None of them is a promise of indexing or AI-search placement.
 
-Plain HTML/CSS, no JavaScript, no build step, no framework or runtime package dependencies. Fonts and images are self-hosted. The former `#about` anchor resolves to the professional summary.
+Plain HTML/CSS, no JavaScript, no build step, no framework or runtime package dependencies. Fonts and images are self-hosted.
 
 Pages deploys only the exact files in `.github/pages-files.txt`, not the repository
 root. Development documentation and editorial history are not website assets.

@@ -8,6 +8,13 @@ were condensed into the technical summary below so superseded personal wording
 is not repeated in the current documentation. Prior revisions remain in Git
 history; this is not a history rewrite or an erasure claim.
 
+## 2026-12-24 — One plain page
+
+- Replace the evidence layout with one short page: portrait and contact, work, interests and lab (ADR 0013). Projects are only named and linked.
+- Use one frame and one typeface on all pages. Remove DM Mono, the preview image and its source, and `favicon-32.png`; link previews show the portrait.
+- Reduce `index.md` to the text of the page, `llms.txt` to links and `profile.json` to facts about the person (format version 3). The gate compares the text and links of the page with `index.md`.
+- Link to the licence and notice on GitHub, because browsers download the published copies instead of showing them. Print the address after each external link.
+
 ## 2026-12-24 — Evidence layout, no scripts, stricter validation
 
 - Redesign all pages around one line: a statement on the left, what backs or limits it on the right (ADR 0012). New palettes keep all text at 7:1 or better in dark, light, higher-contrast and print; forced colours and print have their own rules. Enlarged text is limited by the width of its column, so the longest words stay in one piece on narrow screens.

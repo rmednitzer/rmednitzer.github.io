@@ -35,3 +35,7 @@ and both stylesheets is same-origin.
 - Bad: font upgrades are manual (download, subset, commit), and unused
   faces can linger; the audit found the Outfit 300 pair unused (finding
   Q-08, ADR 0008).
+
+## Implementation amendment (2026-12-24)
+
+The pages use Outfit only. DM Mono and its licence file are removed (ADR 0013). The rule against third-party requests is unchanged.

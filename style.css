@@ -1,21 +1,11 @@
-/* One shared stylesheet; no external assets or runtime dependencies.
-   A double-entry page: what is said stands on the left, what stands behind it on
-   the right, and a seam joins the two sides. The seam turns teal, with a node and
-   a connector, wherever there is something a reader can check. */
+/* One stylesheet for all pages: a large name, a narrow column about the person, a wide one for the text. */
 :root {
   --fg: #d3dedd;
   --fg-strong: #f3f8f7;
   --bg: #0a1215;
-  --bg-surface: #111f22;
   --muted: #9cb0b0;
   --accent: #3dcdba;
   --line: #26383b;
-  --edge: #6a8789;
-  --font-body: 'Outfit', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, monospace;
-  --gap: 1rem;
-  --gutter: max(min(1.25rem, 6.25vw), (100% - 72rem) / 2);
-  --room: calc(100vw - 2 * min(1.25rem, 6.25vw));
   color-scheme: dark light;
 }
 @media (prefers-color-scheme: light) {
@@ -23,180 +13,73 @@
     --fg: #213032;
     --fg-strong: #081a1c;
     --bg: #f7f9f8;
-    --bg-surface: #e9f0ee;
     --muted: #3f5254;
     --accent: #04584f;
     --line: #c6d4d2;
-    --edge: #617b7d;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { display: grid; grid-template: 1fr auto / minmax(0, 1fr); min-height: 100svh; margin: 0; background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.65 var(--font-body); overflow-wrap: break-word; }
-h1, h2, h3, p, ul { margin: 0; padding: 0; }
-/* The negative margins cancel the capitals' side bearing, so headings and text share an edge.
-   --room is the width of a column. Divided by the width of the longest word in em, plus a
-   little for a scroll bar, it limits enlarged text so that the word stays in one piece.
-   At the default size it has no effect on a screen. */
-h1, h2, h3 { color: var(--fg-strong); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
-h1 { margin-left: -.055em; font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem); }
-h2 { margin-left: -.04em; font-size: min(clamp(2rem, 1.4rem + 2.2vw, 3rem), var(--room) / 5.7); }
-h3, .row h2 { margin-left: 0; font-size: min(1.3125rem, var(--room) / 7.8); font-weight: 500; line-height: 1.35; letter-spacing: -.005em; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { container-type: inline-size; max-width: 62rem; margin: 0 auto; padding: min(5rem, 10vw) min(2rem, 6.25vw) 2.5rem; color: var(--fg); font: 400 1.0625rem/1.65 'Outfit', ui-sans-serif, system-ui, sans-serif; overflow-wrap: break-word; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2 { color: var(--fg-strong); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.25rem; letter-spacing: -.02em; }
+h2 { margin-top: 3rem; font-size: min(1.375rem, 13cqi); }
+h1 + p { margin-top: 1.25rem; }
 p { text-wrap: pretty; }
-.lead, .hero-intro { text-wrap: balance; }
-p + p { margin-top: 1em; }
+p + p, h2 + p { margin-top: .9em; }
+ul { list-style: none; }
 strong { color: var(--fg-strong); font-weight: 500; }
-small { font-size: .9375rem; }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-main:focus { outline: none; }
-::selection { background: var(--accent); color: var(--bg); }
+#content:focus { outline: none; }
+.skip { position: absolute; left: -100vw; }
+.skip:focus { top: .5rem; left: 1.25rem; }
+.nowrap { display: inline-block; }
 
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-a.sr-only:focus { position: fixed; top: .75rem; left: .75rem; width: auto; height: auto; margin: 0; padding: .65rem 1rem; clip-path: none; background: var(--bg-surface); z-index: 1; }
-
-/* Bands run edge to edge; their content keeps one measure and one centre line. */
-.page { position: relative; container-type: inline-size; }
-.hero, .site-nav, .section, .breadcrumb, footer { padding-inline: var(--gutter); }
-.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem var(--gap); }
-.lead { font-size: min(1.1875rem, var(--room) / 7.8); line-height: 1.55; color: var(--fg-strong); }
-.label { color: var(--muted); font-size: .9375rem; }
-
-/* Name and face share a row wherever both fit. The portrait is as tall as the name: one line
-   (.94em) plus one cap height (.70em). The margins trim the space above the capitals and
-   below the last baseline, so both start and end on the same lines. The largest name is
-   2.5 times the smallest, so in windows from 800 px browser zoom can still double it. */
-.hero { --name: min(clamp(2.75rem, 13.5vw, 5rem), var(--room) / 4.7); --face: calc(1.64 * var(--name)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem .75rem; padding-top: 1.75rem; }
-.hero > * { flex: 1 1 100%; min-width: 0; }
-.mark { display: none; color: var(--accent); fill: currentColor; }
-.hero h1 { flex: 0 1 min-content; width: min-content; font-size: var(--name); line-height: .94; margin-block: -.14em -.1em; }
-.portrait { flex: none; width: var(--face); }
-.portrait img { display: block; width: 100%; height: auto; }
-.hero-identity { color: var(--muted); }
-.hero-identity p { margin: 0; }
-.hero-role { font-size: 1.3125rem; line-height: 1.4; font-weight: 500; color: var(--fg-strong); }
-.hero-focus span, .together { display: inline-block; }
-.hero-intro { font-size: min(clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem), var(--room) / 6.9); line-height: 1.35; color: var(--fg-strong); }
-.contact-links { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.25rem, 100%), 1fr)); gap: .5rem; }
-.contact-links a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 1rem; min-height: 3rem; border: 1px solid var(--edge); color: var(--fg-strong); font-weight: 500; text-decoration: none; }
-.contact-links a:hover { border-color: var(--accent); text-decoration: underline; }
-.contact-links .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.contact-links span { display: none; font-size: .9375rem; font-weight: 400; }
-
-.site-nav { padding-top: 1.75rem; }
-.site-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(max(9rem, 40%), 100%), 1fr)); column-gap: var(--gap); border-block: 1px solid var(--line); list-style: none; }
-.site-nav a { display: flex; align-items: center; min-height: 2.75rem; color: var(--fg-strong); text-decoration: none; }
-.site-nav a:hover { color: var(--accent); text-decoration: underline; }
-
-.section { padding-block: clamp(3rem, 2rem + 3vw, 4.5rem); }
-.rows, .account { margin-top: 2.25rem; }
-.row { padding-block: 1.5rem; border-top: 1px solid var(--line); }
-.row.split { row-gap: .5rem; }
-.row:last-child { padding-bottom: 0; }
-.row h3 + p { margin-top: .5rem; }
-.row > h3 + p { margin-top: 0; }
-
-/* An account has a head, a seam, and one connector for each thing that can be checked. */
-.account { position: relative; }
-.account-head { display: none; }
-.proof .label { display: block; }
-.proof a { --arm: min(2.75rem, 13.75vw); --reach: calc(100% - .5rem); position: relative; display: block; min-height: 2.75rem; padding-left: var(--arm); font-size: min(1.1875rem, (var(--room) - var(--arm)) / 7.7); font-weight: 500; line-height: 1.35; }
-.proof a:hover { --reach: 100%; }
-.proof a::before { content: ""; position: absolute; top: calc(.675em - 7px); left: 0; width: var(--arm); height: 14px; background: var(--accent); clip-path: polygon(4px 0, 12px 0, 15.5px 6px, var(--reach) 6px, var(--reach) 8px, 15.5px 8px, 12px 14px, 4px 14px, 0 7px); print-color-adjust: exact; }
-
-.band { background: var(--bg-surface); }
-.project { margin-top: 3rem; }
-.project header { row-gap: .25rem; color: var(--muted); }
-.project h3 { font: 400 min(clamp(1.75rem, 1rem + 3vw, 3rem), var(--room) / 5.4)/max(1.15em, 2.75rem) var(--font-mono); letter-spacing: -.045em; }
-.project h3 a { display: block; width: fit-content; max-width: 100%; min-height: 2.75rem; color: inherit; text-decoration-color: var(--accent); }
-.project .account { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 2px solid var(--accent); }
-.bounds p { margin: 0; }
-.bounds .proof { margin-top: .75rem; }
-.band .rows { margin-top: 3.5rem; }
-.essay { font-size: min(1.1875rem, var(--room) / 7.8); }
-
-/* A double rule closes the books. */
-footer { padding-block: 2rem 2.5rem; border-top: 4px double var(--edge); color: var(--muted); }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+/* Sizes in cqi follow the page width, so that enlarged text never breaks inside a word. */
+.name { margin-left: -.05em; font-size: clamp(16cqi, 2.25rem, 22cqi); line-height: .95; }
+.me { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.me > div { flex: 1 1 11.5rem; }
+.me img { display: block; width: 6.5rem; height: auto; }
+.me a { display: inline-block; padding: .2rem 0; }
+.role { color: var(--fg-strong); font-weight: 500; line-height: 1.35; }
+.place { margin: .25rem 0 .5rem; color: var(--muted); }
+.intro { color: var(--fg-strong); font-size: min(1.5rem, 15cqi); line-height: 1.35; text-wrap: balance; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
 footer p { margin: 0; }
-footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-footer nav a, .breadcrumb a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
-.breadcrumb { padding-top: 1.5rem; color: var(--muted); }
-.breadcrumb a { margin-block: -.5rem; }
 
-@media (min-width: 42em) {
-  .site-nav ul { grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); }
+/* Two columns once both fit at the reader's text size. Paper keeps the single column. */
+@media screen {
+  @container (min-width: 44rem) {
+    main { grid-template-columns: 13rem minmax(0, 38rem); justify-content: space-between; gap: 3.25rem 3rem; }
+    .name { grid-column: 1 / -1; font-size: 13cqi; }
+    .me { display: block; }
+    .me img { width: 12.5rem; margin-bottom: 1.25rem; }
+    .intro { font-size: 1.75rem; }
+    main > p, main > p + #content { align-self: baseline; }
+  }
 }
-/* Two sides, each at least as wide as a phone screen. Paper gets the same layout. */
-@media (min-width: 48em), print {
-  :root { --gap: 3rem; --gutter: max(2rem, (100% - 72rem) / 2); --room: calc(50vw - 2rem - var(--gap) / 2); }
-  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; }
-  .page::before, .account::before { content: ""; position: absolute; top: 5rem; bottom: 0; left: 50%; margin-left: -.5px; border-left: 1px solid var(--line); pointer-events: none; }
-  .account::before { top: 0; margin-left: -1px; border-left: 2px solid var(--accent); }
-  .mark { display: block; position: absolute; top: 2.5rem; left: 50%; width: 2.875rem; height: 2.5rem; margin-left: -1.4375rem; }
-  /* At the default text spacing the portrait is at least as tall as the three links beside
-     it. A wider name, for example with extra letter spacing, takes room from the right side;
-     the lines below it keep to the left half. Positioning keeps the name and the links
-     above the seam where they cross it. */
-  .hero { --name: min(9.6vw, 6.875rem, var(--room) / 4.38); --face: min(max(1.64 * var(--name), 9.25rem), 48%); display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr); gap: 2.5rem var(--gap); padding-top: 7rem; }
-  .hero h1, .contact-links { position: relative; }
-  .portrait, .contact-links { grid-area: 1 / 2; }
-  .hero-identity, .hero-intro { grid-row: 2; align-self: baseline; }
-  .hero-identity { max-width: calc(50cqi - max(2rem, (100cqi - 72rem) / 2) - var(--gap) / 2); }
-  .contact-links { grid-template-columns: minmax(0, 1fr); margin-left: calc(var(--face) + 1.5rem); }
-  .contact-links a { justify-content: space-between; min-height: 2.75rem; padding-inline: 1.25rem; padding-inline: min(1.25rem, 8cqi); }
-  @container (min-width: 19rem) { .contact-links span { display: inline; } }
-  /* Enlarged text leaves no room beside the portrait, so the links get their own row. */
-  @container (max-width: 44rem) { .contact-links { grid-area: 3 / 1 / auto / -1; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); margin-left: 0; } }
-  .site-nav { padding-top: 3.5rem; }
-  .row { padding-block: 1.75rem; }
-  .account-head { display: grid; padding-bottom: .75rem; border-bottom: 2px solid var(--accent); color: var(--fg-strong); font-weight: 500; }
-  .account-head + .row { border-top: 0; }
-  .account .row .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .proof a { --arm: 0px; padding: 0; }
-  .proof a::before { left: calc(var(--gap) / -2 - 8px); width: calc(var(--gap) / 2 + 8px); }
-  .breadcrumb { padding: 2.9rem calc(50% + 2.25rem) 0 var(--gutter); }
-  .breadcrumb ~ main { padding-top: .35rem; }
-}
-@media (min-width: 64em) {
-  :root { --gap: 6rem; }
-  .lead { font-size: 1.375rem; line-height: 1.45; }
-  .proof a { font-size: 1.375rem; }
-  .essay { font-size: 1.25rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+@media screen and (min-height: 34em) {
+  @container (min-width: 44rem) { .me { position: sticky; top: 3rem; align-self: start; } }
 }
 @media (prefers-contrast: more) {
-  :root { --fg: #eff5f4; --fg-strong: #ffffff; --muted: #c4d3d3; --accent: #6fe3d3; --line: #6c8688; --edge: #b4c8c8; }
+  :root { --fg: #eff5f4; --fg-strong: #ffffff; --muted: #c4d3d3; --accent: #6fe3d3; --line: #6c8688; }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: light) {
-  :root { --fg: #061214; --fg-strong: #000000; --muted: #26383a; --accent: #03443d; --line: #617b7d; --edge: #2c3d3f; }
-}
-/* Forced colours drop backgrounds, which would leave holes where the nodes sit on the seam. */
-@media (forced-colors: active) {
-  .mark { color: CanvasText; }
-  .proof a::before { forced-color-adjust: none; background: CanvasText; }
+  :root { --fg: #061214; --fg-strong: #000000; --muted: #26383a; --accent: #03443d; --line: #617b7d; }
 }
 @media print {
-  :root { --fg: #111111; --fg-strong: #000000; --bg: #ffffff; --bg-surface: #ffffff; --muted: #444444; --accent: #04584f; --line: #bbbbbb; --edge: #777777; --gutter: 0px; color-scheme: light; }
-  @page { margin: 14mm; }
-  html { font-size: 9.5pt; }
-  body { display: block; min-height: 0; }
-  .site-nav, .account::before { display: none; }
-  .mark { top: 0; }
-  .page::before { top: 2.5rem; }
-  .hero { --name: 4.5rem; --face: calc(1.64 * var(--name)); padding-top: 5rem; }
-  .contact-links { align-content: space-between; }
-  .contact-links a, .contact-links .primary { min-height: 0; padding: 0; border: 0; background: none; color: var(--fg-strong); }
-  .contact-links span { display: inline; }
-  .proof a[href^="https:"]::after { content: attr(href); display: inline-block; width: 100%; font-size: .875rem; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
-  .section { padding-block: 1.75rem; }
-  .rows, .account, .band .rows { margin-top: 1.5rem; }
-  .project { margin-top: 2rem; }
-  .row { padding-block: 1rem; }
-  .lead, .essay { font-size: 1.125rem; }
-  .split:not(section), .project { break-inside: avoid; }
-  .section > .split, .account-head { break-after: avoid; }
+  :root { --fg: #111111; --fg-strong: #000000; --bg: #ffffff; --muted: #444444; --accent: #04584f; --line: #bbbbbb; color-scheme: light; }
+  @page { margin: 18mm; }
+  html { font-size: 9pt; }
+  body { padding: 0; line-height: 1.5; }
+  .name { font-size: 3.5rem; }
+  h2 { margin-top: 2rem; break-after: avoid; }
+  footer { margin-top: 2rem; }
+  p { orphans: 3; widows: 3; }
+  a[href^="https:"]::after { content: " (" attr(href) ")"; overflow-wrap: anywhere; }
 }

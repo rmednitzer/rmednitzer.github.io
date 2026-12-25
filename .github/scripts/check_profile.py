@@ -19,22 +19,10 @@ from stage_site import PAGES, ROOT
 # kind of fact, so it needs a decision here and not only an edit of the data.
 PROFILE_KEYS = {tuple(path.split('.')) for path in '''
     format formatVersion lastReviewed canonicalUrl
-    person person.name person.handle person.headline person.specialisation
-    person.focusLine person.intro person.summary person.description
-    person.professionalFocus person.interests person.outlook person.personalPerspective
+    person person.name person.handle person.headline person.description person.interests
     person.location person.location.city person.location.country person.location.countryCode
     person.profiles person.profiles.website person.profiles.github person.profiles.linkedin
-    professionalWork professionalWork.background professionalWork.approach
-    professionalWork.capabilities professionalWork.capabilities.area
-    professionalWork.capabilities.description
-    workingPrinciples workingPrinciples.introduction workingPrinciples.principles
-    workingPrinciples.principles.principle workingPrinciples.principles.description
-    workingPrinciples.principles.evidenceLabel workingPrinciples.principles.evidenceUrl
-    featuredProjects featuredProjects.name featuredProjects.url featuredProjects.statusUrl
-    featuredProjects.classification featuredProjects.reasonFeatured featuredProjects.boundary
-    personalLab personalLab.classification personalLab.description
     interpretation interpretation.interestPolicy interpretation.privacyBoundary
-    interpretation.projectExperienceBoundary
 '''.split()}
 JSON_LD_KEYS = {tuple(path.split('.')) for path in '''
     @context @type @id name url description inLanguage dateCreated dateModified
@@ -85,7 +73,8 @@ class ProfilePage(HTMLParser):
         self.in_body = False
         self.hidden_depth = 0
         self.concealed: list[str] = []
-        self.dates: list[str] = []
+        self.blocks: list[str] = []
+        self.in_main = False
         self.remote_embeds: list[str] = []
         self.json_ld: list[str] = []
         self.in_json_ld = False
@@ -99,10 +88,10 @@ class ProfilePage(HTMLParser):
             if urlsplit(a.get('href', '')).path not in ('/style.css', '/fonts/fonts.css'):
                 self.remote_embeds.append('unexpected stylesheet')
         if ('hidden' in a or 'popover' in a or tag in ('datalist', 'details', 'dialog', 'noscript', 'template') or
-                'sr-only' in a.get('class', '').split() and a.get('href') != '#content'):
+                'skip' in a.get('class', '').split() and a.get('href') != '#content'):
             self.concealed.append(tag)
-        if tag == 'time':
-            self.dates.append(a.get('datetime', ''))
+        if tag == 'main':
+            self.in_main = True
         if 'id' in a:
             self.ids.append(a['id'])
         if tag == 'section' and 'id' in a:
@@ -136,6 +125,7 @@ class ProfilePage(HTMLParser):
     def separate(self, tag: str) -> None:
         if tag not in INLINE:
             self.visible.append(' ')
+            self.blocks.append('')
 
     def handle_endtag(self, tag: str) -> None:
         self.separate(tag)
@@ -143,6 +133,8 @@ class ProfilePage(HTMLParser):
             self.in_title = False
         if tag == 'body':
             self.in_body = False
+        if tag == 'main':
+            self.in_main = False
         if tag in ('script', 'style'):
             self.hidden_depth -= 1
             self.in_json_ld = False
@@ -154,6 +146,8 @@ class ProfilePage(HTMLParser):
             self.title.append(text)
         if self.in_body and not self.hidden_depth:
             self.visible.append(text)
+            if self.in_main:
+                self.blocks[-1] += text
 
 
 def validate(root: Path) -> list[str]:
@@ -192,25 +186,15 @@ def validate(root: Path) -> list[str]:
     for crawler in ('robots', 'googlebot', 'bingbot'):
         directives = re.split(r'[\s,]+', page.meta.get(crawler, '').lower())
         check(not {'noindex', 'none'} & set(directives), f'Profile unexpectedly excludes indexing: {crawler}')
-    check(page.dates == [profile['lastReviewed']],
-          'index.html needs exactly one <time>, the review date from profile.json')
     unknown = unreviewed(profile, PROFILE_KEYS)
     check(not unknown, f'Unreviewed profile keys: {unknown}')
     check('unsafe-inline' not in page.meta.get('Content-Security-Policy', ''), 'CSP allows unsafe inline content')
-    check('interests' in page.sections and '#interests' in page.hrefs,
-          'Personal interests must remain a directly linked section')
-    check('open-source' in page.sections and 'stack' in page.sections,
-          'Projects or professional work summary is missing')
+    check({'work', 'interests', 'lab'} <= set(page.sections), 'Work, interests or lab section is missing')
     check('experience' not in page.sections and 'track-item' not in html,
           'Employment timeline must remain absent')
     check('experience' not in profile and 'education' not in person,
           'Employment chronology and education records must remain absent')
-    check(profile.get('formatVersion') == 2, 'Unexpected public profile format')
-    check(profile['professionalWork']['background'] in visible,
-          'Professional background differs from the visible summary')
-    for capability in profile['professionalWork']['capabilities']:
-        check(capability['area'] in visible and capability['description'] in visible,
-              'Professional capability differs from visible content')
+    check(profile.get('formatVersion') == 3, 'Unexpected public profile format')
     check('availability' not in person, 'Public recruitment availability must remain absent')
     recruitment = re.compile(r'open to (?:full-time )?systems,\s*platform and integration roles', re.I)
     for filename in ('index.html', 'index.md', 'llms.txt', 'profile.json'):
@@ -240,59 +224,31 @@ def validate(root: Path) -> list[str]:
         for url in entity.get('sameAs', []):
             check(url in page.hrefs, f'Identity link is not visible: {url}')
 
-    # Text formats retain Markdown links; compare their visible labels, not markup.
-    def normalise(text: str) -> str:
-        text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
-        return ' '.join(text.split())
+    # The page and index.md carry the same text. Compare the words, not the markup.
+    def words(text: str) -> str:
+        return ' '.join(re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', re.sub(r'(?m)^(?:#+|-) ', '', text)).split())
 
-    shared = [' · '.join(person['focusLine']), person['intro'],
-              profile['professionalWork']['background'],
-              profile['professionalWork']['approach'],
-              profile['interpretation']['projectExperienceBoundary'],
-              profile['personalLab']['description'], *person['personalPerspective']]
-    shared.extend(c['description'] for c in profile['professionalWork']['capabilities'])
-    for project in profile['featuredProjects']:
-        shared.extend((project['reasonFeatured'], project['boundary']))
-    principles = profile['workingPrinciples']
-    shared.append(principles['introduction'])
-    shared.extend(p['description'] for p in principles['principles'])
-    check('approach' in page.sections and '#approach' in page.hrefs,
-          'Working principles must remain a directly linked section')
-    for principle in principles['principles']:
-        check(principle['principle'] in visible, f"Principle not visible: {principle['principle']}")
-        check(principle['evidenceUrl'] in page.hrefs, f"Principle evidence link absent: {principle['principle']}")
-        check(principle['evidenceUrl'].startswith('https://github.com/rmednitzer/'),
-              f"Principle evidence must be public repository content: {principle['principle']}")
-    check(person['summary'] == profile['professionalWork']['background'],
-          'Structured summary differs from professional background')
-    check(person['outlook'] in person['personalPerspective'],
-          'Structured outlook differs from personal perspective')
-    for filename, content in [('index.html', visible),
-                              *[(name, (root / name).read_text(encoding='utf-8'))
-                                for name in ('index.md', 'llms.txt')]]:
-        for statement in shared:
-            check(normalise(statement) in normalise(content),
-                  f'{filename}: shared profile statement missing or changed: {statement}')
+    markdown = (root / 'index.md').read_text(encoding='utf-8')
+    for block in page.blocks:
+        check(words(block) in words(markdown), f'index.md: text of the page is missing or different: {words(block)}')
+    for block in re.split(r'\n\s*\n', markdown.split('## Contact')[0]):
+        for part in words(block).split(' · '):
+            check(part in visible, f'index.html: text of index.md is missing or different: {part}')
     for label, url in person['profiles'].items():
         check(url in page.hrefs or url == canonical,
               f'Structured profile link absent from page: {label}')
 
-    names = [p['name'] for p in profile['featuredProjects']]
-    check(names == ['relay-shell', 'osint-workbench'], 'Unexpected featured project selection')
-    for project in profile['featuredProjects']:
-        check(project['url'] in page.hrefs, f"Project link absent: {project['name']}")
-        check(project['name'] in visible, f"Project not visible: {project['name']}")
-    for removed in ('infra', 'automation'):
-        check('https://github.com/rmednitzer/' + removed not in page.hrefs, f'{removed} unexpectedly featured')
+    account = person['profiles']['github'] + '/'
+    projects = [url.removeprefix(account) for url in page.hrefs if url.startswith(account)]
+    check(projects == ['relay-shell', 'osint-workbench'], f'Unexpected project selection: {projects}')
     for filename in ('index.md', 'llms.txt'):
         text = (root / filename).read_text(encoding='utf-8')
         check(person['name'] in text and person['headline'] in text, f'{filename}: identity mismatch')
-        check(profile['lastReviewed'] in text, f'{filename}: stale review date')
-        for project in profile['featuredProjects']:
-            check(project['url'] in text, f'{filename}: missing featured project')
-        for principle in profile['workingPrinciples']['principles']:
-            check(principle['evidenceUrl'] in text, f"{filename}: missing principle evidence: {principle['principle']}")
-        check('AI-assisted' in text, f'{filename}: missing attribution boundary')
+    check(profile['lastReviewed'] in markdown, 'index.md: stale review date')
+    for url in page.hrefs:
+        if url.startswith(('https:', 'mailto:')):
+            target = url.removeprefix('mailto:') if url.startswith('mailto:') else f']({url})'
+            check(target in markdown, f'index.md: link of the page is missing: {url}')
     check('AI-assisted' in visible, 'Visible AI attribution missing')
     check('My musical tastes lean towards' in visible, 'Personal music interests are missing')
     check(not any('open.spotify.com' in url for url in page.hrefs), 'Removed listening profile reintroduced')
