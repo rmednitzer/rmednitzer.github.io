@@ -21,7 +21,7 @@ The repository and its history are still public. See
 
 ## Validation
 
-Run `python3 .github/scripts/validate_site.py` for the same complete gate used by CI and publication. It includes the exact HTML validator pin, dependency-free Python checks and regression tests. Requirements and visual checks are in [`CONTRIBUTING.md`](CONTRIBUTING.md); report vulnerabilities as described in [`SECURITY.md`](SECURITY.md).
+Run `python3 .github/scripts/validate_site.py` for the same complete gate used by CI and publication. It includes a locked HTML validator, dependency-free Python checks and regression tests. Requirements and visual checks are in [`CONTRIBUTING.md`](CONTRIBUTING.md); report vulnerabilities as described in [`SECURITY.md`](SECURITY.md).
 
 ## Privacy and licensing
 

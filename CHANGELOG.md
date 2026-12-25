@@ -8,6 +8,11 @@ were condensed into the technical summary below so superseded personal wording
 is not repeated in the current documentation. Prior revisions remain in Git
 history; this is not a history rewrite or an erasure claim.
 
+## 2026-12-25 — Locked HTML validator
+
+- Install the HTML validator and its dependencies from a lockfile with digests (`.github/tools/`), and let Renovate update it.
+- Keep no Git credential in the validation jobs. Agents no longer have npm commands approved in advance.
+
 ## 2026-12-25 — Home page text
 
 - Rework the text of the home page and order the sections work, lab, interests. The shared description states role, place and experience.

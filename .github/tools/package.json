@@ -1,0 +1,8 @@
+{
+  "name": "site-validation-tools",
+  "private": true,
+  "description": "The HTML validator used by .github/scripts/validate_site.py. Nothing here is published.",
+  "devDependencies": {
+    "html-validate": "11.29.0"
+  }
+}

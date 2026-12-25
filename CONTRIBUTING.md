@@ -31,7 +31,7 @@ content. You do not need permission for that, and you do not need to ask.
 
 ## Making a change
 
-There is no application build step or application dependency installation. The gate requires Python 3.11 or newer and Node.js 24.8 or newer with npx (22.22 and later 22 releases also work; CI uses 26); npx obtains the exact pinned HTML validator when needed. Edit the file, then run the gate.
+There is no application build step or application dependency installation. The gate requires Python 3.11 or newer and Node.js 24.8 or newer with npm (22.22 and later 22 releases also work; CI uses 26); npm installs the locked HTML validator into `.github/tools/node_modules/`, which Git ignores. Edit the file, then run the gate.
 
 ### The gate
 
@@ -41,7 +41,9 @@ CI and publication run the same complete gate:
 python3 .github/scripts/validate_site.py
 ```
 
-The HTML validator version lives in that script and is tracked by Renovate.
+The HTML validator and its dependencies are locked in `.github/tools/`; Renovate updates them.
+To change the version by hand, edit `package.json` there, then run
+`npm install --prefix .github/tools --package-lock-only --ignore-scripts`.
 The gate checks HTML, JSON/XML and JSON-LD, CSP, contrast, local references,
 profile consistency, stylesheet versions and the publication/validator regressions.
 

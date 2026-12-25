@@ -8,15 +8,22 @@ from xml.etree import ElementTree
 
 from stage_site import PAGES, ROOT
 
-HTML_VALIDATE_VERSION = '11.29.0'
+TOOLS = ROOT / '.github/tools'
+
+
+def install_html_validator() -> str:
+    """Install the locked validator. npm ci refuses a stale lockfile and checks each package digest."""
+    package = json.loads((TOOLS / 'package.json').read_text(encoding='utf-8'))
+    if not re.fullmatch(r'\d+\.\d+\.\d+', package.get('devDependencies', {}).get('html-validate', '')):
+        raise ValueError('HTML validator must have an exact release pin')
+    subprocess.run(['npm', 'ci', '--prefix', str(TOOLS), '--include=dev', '--ignore-scripts',
+                    '--no-audit', '--no-fund'], cwd=ROOT, check=True)
+    return str(TOOLS / 'node_modules/.bin/html-validate')
 
 
 def main() -> int:
     try:
-        if not re.fullmatch(r'\d+\.\d+\.\d+', HTML_VALIDATE_VERSION):
-            raise ValueError('HTML validator must have an exact release pin')
-        subprocess.run(['npx', '--ignore-scripts', '-y', f'html-validate@{HTML_VALIDATE_VERSION}',
-                        *PAGES], cwd=ROOT, check=True)
+        subprocess.run([install_html_validator(), *PAGES], cwd=ROOT, check=True)
         ElementTree.parse(ROOT / 'sitemap.xml')
         for name in ('site.webmanifest', 'profile.json', '.claude/settings.json'):
             json.loads((ROOT / name).read_text(encoding='utf-8'))

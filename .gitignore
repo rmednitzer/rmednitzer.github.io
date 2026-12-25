@@ -1,3 +1,4 @@
-# Disposable public artifact and Python test caches.
+# Disposable public artifact, Python test caches and the installed HTML validator.
 _site/
 __pycache__/
+.github/tools/node_modules/

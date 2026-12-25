@@ -49,3 +49,7 @@ blocks, plus the CSP hash check added by ADR 0007.
 ## Implementation amendment (2026-12-24)
 
 `validate_site.py` is now the one entry point for local, pull request and publication runs. It validates every page in `PAGES`, including the error page, and holds the current html-validate pin, which Renovate updates; 11.5.3 above is historical. npx runs with `--ignore-scripts`, so install scripts of the validator and its dependencies do not run. The transitive dependencies are still resolved at run time, without a lockfile.
+
+## Implementation amendment (2026-12-25)
+
+The validator now comes from `.github/tools/`, where a lockfile records the exact version and digest of it and of every package it depends on. `npm ci --ignore-scripts` refuses a package whose digest differs and never runs install scripts.
