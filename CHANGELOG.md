@@ -8,6 +8,11 @@ were condensed into the technical summary below so superseded personal wording
 is not repeated in the current documentation. Prior revisions remain in Git
 history; this is not a history rewrite or an erasure claim.
 
+## 2026-12-25 — Home page text
+
+- Rework the text of the home page and order the sections work, lab, interests. The shared description states role, place and experience.
+- Name the technologies that the page names in the structured data as well.
+
 ## 2026-12-24 — One plain page
 
 - Replace the evidence layout with one short page: portrait and contact, work, interests and lab (ADR 0013). Projects are only named and linked.

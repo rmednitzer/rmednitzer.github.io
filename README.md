@@ -2,7 +2,7 @@
 
 Static personal website: **[rmednitzer.github.io](https://rmednitzer.github.io/)**.
 
-One short page about me: work, interests and lab. The projects it mentions are documented in their own repositories.
+One short page about me: work, lab and interests. The projects it mentions are documented in their own repositories.
 
 ## Site
 

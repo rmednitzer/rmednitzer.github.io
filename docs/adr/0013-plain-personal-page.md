@@ -14,7 +14,7 @@ documentation of those projects.
 ## Decision outcome
 
 The home page is a short introduction in plain paragraphs: portrait and contact, then
-work, interests and lab.
+work, lab and interests.
 
 - Projects are only named and linked. Their features, limits and status belong in their
   own repositories.
