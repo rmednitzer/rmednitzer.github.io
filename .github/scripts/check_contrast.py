@@ -5,12 +5,10 @@ The site has no build step and no automated browser tests, so a colour
 tweak in style.css is otherwise only checked by eye, in whichever theme
 the author happened to have active.
 
-Every text token is checked against both surfaces it is painted on (--bg
-for the page, --bg-surface for the band), in every palette the stylesheet
-defines: dark, light, their prefers-contrast: more variants, and print.
-All of them are used at small text sizes, so all are held to the enhanced
-ratio of 7:1 (WCAG 2.2 SC 1.4.6). --edge draws the outline of the contact
-buttons and needs 3:1 (SC 1.4.11).
+Every text token is checked against the page background, in every palette
+the stylesheet defines: dark, light, their prefers-contrast: more variants,
+and print. All of them are used at small text sizes, so all are held to the
+enhanced ratio of 7:1 (WCAG 2.2 SC 1.4.6).
 
 The check only means something if these palettes are the whole story. Every
 property that paints may therefore use nothing but palette tokens and a few
@@ -18,7 +16,7 @@ keywords, text may use only the tokens checked for text, no rule outside the
 palettes may redefine a token, and nothing may be translucent or blended. The
 font stylesheet may only declare fonts. The browser theme colours in the pages
 and the manifest must match the page background. Colour attributes in an inline
-SVG are not read; the mark takes its colour from the stylesheet.
+SVG are not read.
 """
 import json
 from pathlib import Path
@@ -30,16 +28,15 @@ from stage_site import PAGES
 CSS = 'style.css'
 FONT_CSS = 'fonts/fonts.css'
 
-# (token, minimum ratio against both --bg and --bg-surface)
+# (token, minimum ratio against --bg)
 FOREGROUNDS = (
     ('--fg', 7.0),
     ('--fg-strong', 7.0),
     ('--muted', 7.0),
     ('--accent', 7.0),
-    ('--edge', 3.0),
 )
 
-BACKGROUNDS = ('--bg', '--bg-surface')
+BACKGROUNDS = ('--bg',)
 
 # Each palette layers its overrides on top of an earlier one, mirroring the
 # cascade: a media block only restates the tokens it changes.

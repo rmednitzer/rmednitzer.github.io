@@ -9,19 +9,15 @@ a CSP property (no external origin to allow).
 
 | Family | Role | Weights | Licence |
 | ------ | ---- | ------- | ------- |
-| Outfit | `--font-body` | 400, 500, 600 | [OFL 1.1](OFL-Outfit.txt) |
-| DM Mono | `--font-mono` | 400 | [OFL 1.1](OFL-DMMono.txt) |
+| Outfit | all text | 400, 500, 600 | [OFL 1.1](OFL-Outfit.txt) |
 
 Each weight ships as two files, `latin` and `latin-ext`, split by
 `unicode-range` so a visitor who never renders a Latin Extended glyph never
 downloads that subset.
 
-The two `dm-mono-*-500-normal.woff2` files are left over from an earlier layout. No
-`@font-face` rule refers to them, and they are not published.
-
 ## Licensing
 
-Self-hosting makes this repository a **redistributor** of both families. SIL
+Self-hosting makes this repository a **redistributor** of the family. SIL
 Open Font License 1.1 clause 2 permits that, on the condition that each copy
 carries the copyright notice and the licence text:
 
@@ -29,11 +25,11 @@ carries the copyright notice and the licence text:
 > redistributed and/or sold with any software, provided that each copy
 > contains the above copyright notice and this license.
 
-`OFL-Outfit.txt` and `OFL-DMMono.txt` are the upstream licence files, copied
-verbatim, and they satisfy that condition. Do not edit them, and do not delete
-one while its `.woff2` files are still present.
+`OFL-Outfit.txt` is the upstream licence file, copied verbatim, and it satisfies
+that condition. Do not edit it, and do not delete it while the `.woff2` files are
+still present.
 
-Neither family declares a Reserved Font Name, so clause 3 imposes no naming
+Outfit declares no Reserved Font Name, so clause 3 imposes no naming
 restriction. The OFL covers the font binaries only; it does not reach the
 site's own code, which is Apache-2.0. See [`../NOTICE`](../NOTICE) for the full
 split.

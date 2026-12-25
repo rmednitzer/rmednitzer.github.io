@@ -1,35 +1,17 @@
 {
   "format": "rmednitzer-public-profile",
-  "formatVersion": 2,
-  "lastReviewed": "2026-11-23",
+  "formatVersion": 3,
+  "lastReviewed": "2026-12-24",
   "canonicalUrl": "https://rmednitzer.github.io/",
   "person": {
     "name": "Roman Mednitzer",
     "handle": "rmednitzer",
     "headline": "Senior Systems & Platform Engineer",
-    "specialisation": "Systems integration and reliable operations",
-    "focusLine": [
-      "Systems integration",
-      "Reliable operations",
-      "AI in operations"
-    ],
-    "intro": "I like understanding how things work, especially where technologies and disciplines meet.",
+    "description": "Roman Mednitzer is a senior systems and platform engineer in Vienna, Austria, working on systems integration, reliable operations and AI agents in infrastructure operations.",
     "location": {
       "city": "Vienna",
       "country": "Austria",
       "countryCode": "AT"
-    },
-    "summary": "I have around ten years of production infrastructure experience across managed services, enterprise infrastructure and a regulated medical-device environment.",
-    "description": "Roman Mednitzer is a senior systems and platform engineer in Vienna, Austria, working on systems integration, reliable operations and AI agents in infrastructure operations.",
-    "professionalFocus": [
-      "Platforms and integration",
-      "Operations and recovery",
-      "Automation and documentation"
-    ],
-    "profiles": {
-      "website": "https://rmednitzer.github.io/",
-      "github": "https://github.com/rmednitzer",
-      "linkedin": "https://www.linkedin.com/in/rmednitzer"
     },
     "interests": [
       "AI, robotics and cybernetics",
@@ -39,97 +21,14 @@
       "Hard science fiction",
       "Listening to industrial, EBM and dark ambient music"
     ],
-    "outlook": "Open systems and digital sovereignty matter to me because I want to understand, adapt and retain control of the technology I use.",
-    "personalPerspective": [
-      "I tend to follow a question across disciplines rather than stop where one field ends. AI, robotics and cybernetics interest me because they connect engineering with questions about intelligence, identity and how people might live. Human augmentation and space exploration appeal to the same curiosity: what could we become capable of, and what would it take to get there?",
-      "Open systems and digital sovereignty matter to me because I want to understand, adapt and retain control of the technology I use.",
-      "Hard science fiction gives me another way to explore those possibilities and their consequences. My musical tastes lean towards industrial, electronic body music (EBM) and dark ambient."
-    ]
-  },
-  "workingPrinciples": {
-    "introduction": "These habits shape how I build systems. My public projects show them in practice, so each one links to the evidence.",
-    "principles": [
-      {
-        "principle": "Decisions in writing",
-        "description": "I record significant design decisions before building them: the context, the alternatives considered and the consequences, so the reasoning survives the person who made it.",
-        "evidenceLabel": "relay-shell decision records",
-        "evidenceUrl": "https://github.com/rmednitzer/relay-shell/blob/main/docs/adr/README.md"
-      },
-      {
-        "principle": "Failure analysis first",
-        "description": "Before a system acts on its own or holds sensitive data, I work out which losses are unacceptable and how they could happen, using STPA alongside threat modelling at trust boundaries.",
-        "evidenceLabel": "osint-workbench STPA analysis",
-        "evidenceUrl": "https://github.com/rmednitzer/osint-workbench/blob/main/docs/assurance/stpa.md"
-      },
-      {
-        "principle": "Records you can trust",
-        "description": "Actions should leave evidence. relay-shell writes an audit record for every call and chains the records by hash, so later tampering is detectable.",
-        "evidenceLabel": "Audit hash-chain decision",
-        "evidenceUrl": "https://github.com/rmednitzer/relay-shell/blob/main/docs/adr/0007-audit-hash-chain.md"
-      },
-      {
-        "principle": "Recovery is proved",
-        "description": "A backup counts once it has been restored. osint-workbench checkpoints restore into an isolated database and are checked against an integrity receipt.",
-        "evidenceLabel": "Checkpoint and recovery procedure",
-        "evidenceUrl": "https://github.com/rmednitzer/osint-workbench/blob/main/docs/recovery.md"
-      },
-      {
-        "principle": "Honest status",
-        "description": "Each project separates what is implemented, what has been verified and what is still open, so nobody has to guess what works.",
-        "evidenceLabel": "osint-workbench status",
-        "evidenceUrl": "https://github.com/rmednitzer/osint-workbench/blob/main/STATUS.md"
-      },
-      {
-        "principle": "Control stays local",
-        "description": "I prefer open, self-hostable technology. osint-workbench runs locally by default; cloud AI needs an explicit, approved route and denies everything otherwise.",
-        "evidenceLabel": "Governed cloud routes",
-        "evidenceUrl": "https://github.com/rmednitzer/osint-workbench/blob/main/docs/cloud-routes.md"
-      }
-    ]
-  },
-  "featuredProjects": [
-    {
-      "name": "relay-shell",
-      "url": "https://github.com/rmednitzer/relay-shell",
-      "reasonFeatured": "A Model Context Protocol (MCP) server that gives AI clients the full reach of a shell: local commands, interactive sessions, SSH fleet operation, file transfer and port forwarding, with a per-call audit record and risk classification for every action.",
-      "classification": "Personal, AI-assisted project",
-      "boundary": "Built as operator infrastructure for hosts you own: open by default, with opt-in refusal modes and no sandbox.",
-      "statusUrl": "https://github.com/rmednitzer/relay-shell/blob/main/README.md"
-    },
-    {
-      "name": "osint-workbench",
-      "url": "https://github.com/rmednitzer/osint-workbench",
-      "reasonFeatured": "A self-hostable workbench that collects open-source information, preserves it as immutable evidence and makes it searchable, with optional local or governed cloud AI and read-only access for AI assistants.",
-      "classification": "Personal, AI-assisted work in progress",
-      "boundary": "Collection, evidence, search and recovery paths work today; the full platform is still in development.",
-      "statusUrl": "https://github.com/rmednitzer/osint-workbench/blob/main/STATUS.md"
+    "profiles": {
+      "website": "https://rmednitzer.github.io/",
+      "github": "https://github.com/rmednitzer",
+      "linkedin": "https://www.linkedin.com/in/rmednitzer"
     }
-  ],
+  },
   "interpretation": {
-    "projectExperienceBoundary": "These are personal, AI-assisted projects I build outside work. I set the requirements and design, make the integration decisions, and review, validate and operate the result; AI does much of the implementation, testing and documentation.",
     "interestPolicy": "Technical interests describe areas of curiosity, not established specialist qualifications or professional research experience.",
     "privacyBoundary": "This public profile summarises professional background without employment chronology, education records or private infrastructure details."
-  },
-  "professionalWork": {
-    "background": "I have around ten years of production infrastructure experience across managed services, enterprise infrastructure and a regulated medical-device environment.",
-    "approach": "I work between development, operations and security: I turn requirements into changes that run in production and stay with them until they run reliably.",
-    "capabilities": [
-      {
-        "area": "Platforms and integration",
-        "description": "I connect infrastructure layers, services and applications into systems that can be operated and maintained. Most problems live at the interfaces, so that is where I focus: how components, dependencies and failure modes interact."
-      },
-      {
-        "area": "Operations and recovery",
-        "description": "I troubleshoot production systems and run changes and backups. A backup is not done until a restore test has proved it, and every change I plan has a way back."
-      },
-      {
-        "area": "Automation and documentation",
-        "description": "I automate repetitive infrastructure work and write the documentation that lets others operate, maintain and take over the systems I build."
-      }
-    ]
-  },
-  "personalLab": {
-    "description": "My private lab is where I try ideas before I trust them: I run AI infrastructure and automation, test integrations, and rehearse migrations and recovery. I also study how AI agents behave in real operations: whether they act on command results correctly and stay consistent over long tasks.",
-    "classification": "Private experimentation"
   }
 }

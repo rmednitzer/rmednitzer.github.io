@@ -1,6 +1,6 @@
 # Set each statement against its evidence, in one layout without scripts
 
-- Status: accepted when merged (prepared for the owner's review)
+- Status: superseded by ADR 0013 (2026-12-24)
 - Date: 2026-12-24
 - Deciders: repository owner
 - Extends ADR 0002, 0003, 0005, 0007 and 0010

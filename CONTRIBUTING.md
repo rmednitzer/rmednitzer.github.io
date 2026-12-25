@@ -78,18 +78,17 @@ browser engine as well (Firefox or Safari).
 - **Adding a script or a remote resource.** The pages have none, and the CSP allows none.
   `check_csp_hashes.py` compares every page with the reviewed policy, so widening it is a
   visible edit to that file. A deliberate inline script needs its hash in the policy.
-- **Lowering contrast.** `--fg`, `--fg-strong`, `--muted` and `--accent` need 7:1 and
-  `--edge` needs 3:1, against both `--bg` and `--bg-surface`. The budget is enforced
-  across dark, light, both `prefers-contrast: more` variants and print. Every other rule
+- **Lowering contrast.** `--fg`, `--fg-strong`, `--muted` and `--accent` need 7:1 against
+  `--bg`, in the dark, light, both `prefers-contrast: more` and print palettes. Every other rule
   may use the palette tokens only: no literal or named colour, no gradient or image, and
   nothing translucent. System colours belong in the forced-colours block, and
   `fonts/fonts.css` only declares fonts.
 - **Adding an inline `style="…"` attribute or a `<style>` element**, or referencing a stylesheet other than the shared site/font stylesheets. Shared styles belong in `style.css`.
-- **Changing shared public-profile statements in only one format.** The profile check compares professional capabilities, project descriptions and limitations, attribution, lab context and personal perspective, and it refuses markup that hides or collapses text on the profile page. It does not evaluate the stylesheet. A new key at any level of `profile.json` or the JSON-LD needs a reviewed entry in `check_profile.py`.
+- **Changing the text or a link in only one place.** The profile check compares the page with `index.md`, and it refuses markup that hides or collapses text on the page. It does not evaluate the stylesheet. A new key at any level of `profile.json` or the JSON-LD needs a reviewed entry in `check_profile.py`.
 - **Missing a local image source, manifest icon, preview image or destination fragment.**
 - **Letting `.well-known/security.txt` expire.** See [how to renew it](docs/operations/publication.md#renew-securitytxt).
 
-A new page needs an entry in `PAGES` (`.github/scripts/stage_site.py`), in `.github/pages-files.txt`, in the sitemap and its expected list in `check_links.py`, and in the navigation. Staging refuses an HTML page that is not in `PAGES`.
+A new page needs an entry in `PAGES` (`.github/scripts/stage_site.py`), in `.github/pages-files.txt`, in the sitemap and its expected list in `check_links.py`, and a link from the home page. Staging refuses an HTML page that is not in `PAGES`.
 
 ## Conventions
 

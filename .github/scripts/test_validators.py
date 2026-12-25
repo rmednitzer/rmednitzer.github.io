@@ -76,11 +76,6 @@ class ValidatorTests(unittest.TestCase):
         self.assertIn(message, result.stdout)
         self.assertNotIn('Traceback', result.stderr)
 
-    def assert_drift(self, *names):
-        failures = profile.validate(self.root)
-        for name in names:
-            self.assertEqual(len([f for f in failures if f.startswith(f'{name}: shared profile statement')]), 1, name)
-
     @contextlib.contextmanager
     def restored(self, *names):
         originals = {name: (self.root / name).read_bytes() for name in names}
@@ -159,31 +154,20 @@ class ValidatorTests(unittest.TestCase):
                 self.assertEqual(gate.main(), 1)
                 self.assertIn(message, output.getvalue())
 
-    def test_project_description_drift(self):
-        self.edit_profile('featuredProjects', 0, 'reasonFeatured', 'Synthetic unrelated description.')
-        self.assert_drift('index.html', 'index.md', 'llms.txt')
+    def test_page_and_markdown_carry_the_same_text(self):
+        for name, old, new, message in (
+                ('index.html', '</main>', '<p>Synthetic.</p></main>', 'index.md: text of the page is missing or different: Synthetic.'),
+                ('index.html', '</main>', '<ul><li>Synthetic</li></ul></main>', 'index.md: text of the page is missing or different: Synthetic'),
+                ('index.md', '## Contact', 'Synthetic.\n\n## Contact', 'index.html: text of index.md is missing or different: Synthetic.'),
+                ('index.md', '## Contact', '## Synthetic\n\n## Contact', 'index.html: text of index.md is missing or different: Synthetic')):
+            with self.subTest(name=name, new=new), self.restored(name):
+                self.mutate(name, old, new)
+                self.assertEqual(profile.validate(self.root), [message])
 
-    def test_working_principle_drift(self):
-        principle = ('workingPrinciples', 'principles', -1)
-        self.edit_profile(*principle, 'description', 'Synthetic unsupported claim.')
-        self.assert_drift('index.html', 'index.md', 'llms.txt')
-        self.edit_profile(*principle, 'evidenceUrl', 'https://example.invalid/')
-        self.assertTrue(any('Principle evidence link absent' in f for f in profile.validate(self.root)))
-
-    def test_every_format_repeats_the_shared_statements(self):
-        for steps, value in ((('professionalWork', 'background'), 'Synthetic.'), (('person', 'intro'), 'Synthetic.'),
-                             (('person', 'focusLine'), ['Synthetic']), (('person', 'personalPerspective', 0), 'Synthetic.'),
-                             (('featuredProjects', 0, 'boundary'), 'Synthetic.')):
-            with self.subTest(steps=steps), self.restored('profile.json'):
-                self.edit_profile(*steps, value)
-                self.assert_drift('index.html', 'index.md', 'llms.txt')
-
-    def test_markup_inside_a_shared_statement(self):
-        self.edit_profile('person', 'intro', 'Synthetic words meet, here.')
-        for markup in ('<p>Synthetic <em>words</em> <a href="#content">meet</a>, here.</p>', '<p>Synthetic</p><p>words meet, here.</p>'):
-            with self.subTest(markup=markup), self.restored('index.html'):
-                self.mutate('index.html', '</main>', markup + '</main>')
-                self.assertFalse(any('index.html' in failure for failure in profile.validate(self.root)))
+    def test_markup_does_not_count_as_a_difference(self):
+        self.mutate('index.md', '## Contact', 'Synthetic words [meet](https://example.invalid/), here.\n\n- One\n- Two\n\n## Contact')
+        self.mutate('index.html', '</main>', '<p>Synthetic <em>words</em>\n <a href="#content">meet</a>, here.</p><ul><li>One</li><li>Two</li></ul></main>')
+        self.assertEqual(profile.validate(self.root), [])
 
     def test_srcset_missing_file(self):
         self.mutate('legal.html', '</main>', '<img srcset="/fixture.webp 1x, /missing.webp 2x" alt=""></main>')
@@ -196,7 +180,7 @@ class ValidatorTests(unittest.TestCase):
                 self.assert_refused('check_links.py', 'no matching destination id')
 
     def test_valid_query_fragment_and_srcset_descriptors(self):
-        valid = ('/?v=fixture#approach', 'https://rmednitzer.github.io#approach', 'index.html#approach', '/fixture.png#x')
+        valid = ('/?v=fixture#interests', 'https://rmednitzer.github.io#interests', 'index.html#interests', '/fixture.png#x')
         image = '<img srcset="/fixture.webp 1x, /fixture.png 2x" alt="">'
         self.mutate('legal.html', '</main>', image + ''.join(f'<a href="{url}">x</a>' for url in valid) + '</main>')
         result = self.run_check('check_links.py')
@@ -236,10 +220,7 @@ class ValidatorTests(unittest.TestCase):
                 ('--muted', '#0a0e13', 'dark: --muted (#0a0e13) on --bg'),
                 # 4.5:1 would accept this grey, 7:1 does not.
                 ('--muted', '#869a9a', 'below the 7.0:1 budget'),
-                ('--edge', '#333333', 'below the 3.0:1 budget'),
-                ('--bg-surface', '#777777', ' on --bg-surface (#777777) is '),
-                ('--bg-surface', 'rgb(0 0 0)', 'dark: unsupported colour syntax for --bg-surface'),
-                ('--bg-surface', '', 'dark: --fg or --bg-surface is undefined'),
+                ('--bg', 'rgb(0 0 0)', 'dark: unsupported colour syntax for --bg'),
                 ('--bg', '', 'dark: --fg or --bg is undefined'),
                 ('--muted', '', 'dark: --muted or --bg is undefined')):
             with self.subTest(token=token, value=value), self.restored('style.css'):
@@ -271,10 +252,10 @@ class ValidatorTests(unittest.TestCase):
                 ('a { border-color: light-dark(gray, silver); }', "contains ['gray', 'light-dark', 'silver']"),
                 ('p { color: transparent; }', "contains ['transparent']"),
                 ('p { -webkit-text-fill-color: transparent; }', "contains ['transparent']"),
-                ('p { color: var(--edge); }', 'not a palette token checked for this use'),
+                ('p { color: var(--line); }', 'not a palette token checked for this use'),
                 ('p { --shade: gray; background: var(--shade); }', 'not a palette token checked for this use'),
-                ('main { --muted: var(--edge); }', 'redefines a token'),
-                ('@media (prefers-contrast: less) { :root { --muted: var(--edge); } }', 'redefines a token'),
+                ('main { --muted: var(--line); }', 'redefines a token'),
+                ('@media (prefers-contrast: less) { :root { --muted: var(--line); } }', 'redefines a token'),
                 ('p { opacity: .5; }', 'cannot measure'),
                 *((f'p::before {{ {image}; }}', 'contains an image, a gradient or url()') for image in (
                     'content: url(/x.svg)', 'content: conic-gradient(red, blue)', 'list-style: URL(/x.svg)', 'cursor: url(/x.svg), auto',
@@ -317,9 +298,9 @@ class ValidatorTests(unittest.TestCase):
     def test_ordinary_declarations_are_accepted(self):
         self.append('style.css', """
             a { fill-rule: evenodd; clip-rule: evenodd; column-rule: thin solid var(--line); }
-            a { border: thin dashed var(--edge); border-radius: calc(.5rem + 1px); border-collapse: collapse; }
+            a { border: thin dashed var(--line); border-radius: calc(.5rem + 1px); border-collapse: collapse; }
             a { color: var(--accent) !important; text-decoration: underline wavy; outline-style: auto; }
-            a { &:hover { background: var(--bg-surface); list-style: square; background-repeat: repeat-x; } }
+            a { &:hover { background: var(--bg); list-style: square; background-repeat: repeat-x; } }
             a { &:focus { @media (min-width: 1rem) { color: inherit; } } }""")
         result = self.run_check('check_contrast.py')
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -327,7 +308,7 @@ class ValidatorTests(unittest.TestCase):
     def test_palette_in_a_comment_does_not_count(self):
         self.redefine('--muted', '#333')
         css = (self.root / 'style.css').read_text(encoding='utf-8')
-        decoy = '/* :root { --fg: #fff; --fg-strong: #fff; --muted: #fff; --accent: #fff; --edge: #fff; --bg: #000; --bg-surface: #000; } */'
+        decoy = '/* :root { --fg: #fff; --fg-strong: #fff; --muted: #fff; --accent: #fff; --bg: #000; } */'
         (self.root / 'style.css').write_text(decoy + css, encoding='utf-8')
         self.assert_refused('check_contrast.py', 'dark: --muted (#333)')
 
@@ -502,7 +483,7 @@ class ValidatorTests(unittest.TestCase):
 
     def test_required_statement_must_be_visible(self):
         for old, new in (('<body>', '<body hidden>'), *(('</main>', markup + '</main>') for markup in (
-                '<p hidden>x</p>', '<p popover>x</p>', '<p class="lead sr-only">x</p>', '<datalist>x</datalist>',
+                '<p hidden>x</p>', '<p popover>x</p>', '<p class="intro skip">x</p>', '<datalist>x</datalist>',
                 '<details>x</details>', '<dialog>x</dialog>', '<noscript>x</noscript>', '<template>x</template>'))):
             with self.subTest(new=new), self.restored('index.html'):
                 self.mutate('index.html', old, new)
@@ -525,7 +506,8 @@ class ValidatorTests(unittest.TestCase):
 
     def test_every_profile_rule_reports_its_own_failure(self):
         data = json.loads((self.root / 'profile.json').read_text(encoding='utf-8'))
-        project, principle = data['featuredProjects'][0], data['workingPrinciples']['principles'][0]
+        profiles, email = data['person']['profiles'], self.current('index.html', 'href="mailto:([^"]+)"')
+        project = profiles['github'] + '/relay-shell'
         elsewhere = 'https://example.invalid/'
         for name, old, new, message in (
                 # Metadata
@@ -550,23 +532,18 @@ class ValidatorTests(unittest.TestCase):
                                  *(f'<img src="{scheme}//example.invalid/x.png" alt="">' for scheme in ('https:', 'http:', '')),
                                  *(f'<link rel="{rel}" href="//example.invalid/">' for rel in ('preload', 'preconnect', 'dns-prefetch')))),
                 *(('index.html', old, new, 'Skip navigation is missing') for old, new in
-                  (('href="#content"', 'href="#stack"'), ('id="content"', 'id="other"'))),
-                *(('index.html', old, new, 'Personal interests must remain a directly linked section') for old, new in
-                  (('href="#interests"', 'href="#stack"'), ('id="interests"', 'id="other"'))),
-                *(('index.html', old, new, 'Working principles must remain a directly linked section') for old, new in
-                  (('href="#approach"', 'href="#stack"'), ('id="approach"', 'id="other"'))),
-                *(('index.html', f'id="{section}"', 'id="other"', 'Projects or professional work summary is missing')
-                  for section in ('open-source', 'stack')),
+                  (('href="#content"', 'href="#work"'), ('id="content"', 'id="other"'))),
+                *(('index.html', f'id="{section}"', 'id="other"', 'Work, interests or lab section is missing')
+                  for section in ('work', 'interests', 'lab')),
                 # Statements that must stay visible
-                ('index.html', f'href="{project["url"]}"', f'href="{elsewhere}"', f"Project link absent: {project['name']}"),
-                ('index.html', project['name'], 'synthetic', f"Project not visible: {project['name']}"),
+                *(('index.html', old, new, f'Unexpected project selection: {found}') for old, new, found in (
+                    (project, elsewhere, ['osint-workbench']),
+                    ('</main>', f'<a href="{profiles["github"]}/infra">x</a></main>', ['relay-shell', 'osint-workbench', 'infra']))),
                 ('index.html', 'AI-assisted', 'assisted', 'Visible AI attribution missing'),
                 ('index.html', 'musical', 'Synthetic', 'Personal music interests are missing'),
                 # Records that must stay absent
                 *(('index.html', '</main>', markup + '</main>', 'Employment timeline must remain absent')
                   for markup in ('<section id="experience"></section>', '<p class="track-item">x</p>')),
-                *(('index.html', '</main>', f'<a href="https://github.com/rmednitzer/{name}">x</a></main>', f'{name} unexpectedly featured')
-                  for name in ('infra', 'automation')),
                 ('index.html', '</main>', '<a href="https://open.spotify.com/x">x</a></main>', 'Removed listening profile reintroduced'),
                 *(('profile.json', '"person": {', new, 'Employment chronology and education records must remain absent')
                   for new in ('"person": {"education": 1,', '"experience": 1, "person": {')),
@@ -583,37 +560,24 @@ class ValidatorTests(unittest.TestCase):
                 ('index.html', '"dateModified": "', '"dateModified": "1', 'JSON-LD review date mismatch'),
                 ('index.html', '"sameAs": [', f'"sameAs": ["{elsewhere}",', f'Identity link is not visible: {elsewhere}'),
                 # profile.json against itself and the page
-                ('profile.json', '"formatVersion": 2', '"formatVersion": 3', 'Unexpected public profile format'),
-                ('profile.json', '"summary": "', '"summary": "Synthetic ', 'Structured summary differs from professional background'),
-                ('profile.json', '"outlook": "', '"outlook": "Synthetic ', 'Structured outlook differs from personal perspective'),
+                ('profile.json', '"formatVersion": 3', '"formatVersion": 2', 'Unexpected public profile format'),
                 ('profile.json', '"linkedin": "', '"linkedin": "' + elsewhere, 'Structured profile link absent from page: linkedin'),
-                ('profile.json', '"evidenceUrl": "', '"evidenceUrl": "' + elsewhere,
-                 f"Principle evidence must be public repository content: {principle['principle']}"),
-                ('profile.json', f'"name": "{project["name"]}"', '"name": "infra"', 'Unexpected featured project selection'),
                 # Text formats
                 ('index.md', data['lastReviewed'], '2020-01-01', 'index.md: stale review date'),
-                ('llms.txt', project['url'], elsewhere, 'llms.txt: missing featured project'),
-                ('index.md', principle['evidenceUrl'], elsewhere, f"index.md: missing principle evidence: {principle['principle']}"),
-                ('llms.txt', 'AI-assisted', 'assisted', 'llms.txt: missing attribution boundary')):
+                *(('index.md', f']({url})', f']({elsewhere})', f'index.md: link of the page is missing: {url}')
+                  for url in (project, profiles['github'], profiles['linkedin'])),
+                ('index.md', email, 'synthetic', f'index.md: link of the page is missing: mailto:{email}')):
             with self.subTest(message=message, new=new), self.restored(name):
                 self.mutate(name, old, new)
                 self.assertIn(message, profile.validate(self.root))
         for *steps, message in (
                 *(('person', key, message) for key in ('name', 'headline') for message in
-                  ('Identity absent from visible content', 'llms.txt: identity mismatch', 'index.md: identity mismatch')),
-                ('professionalWork', 'background', 'Professional background differs from the visible summary'),
-                ('professionalWork', 'capabilities', 0, 'area', 'Professional capability differs from visible content'),
-                ('professionalWork', 'capabilities', 0, 'description', 'Professional capability differs from visible content'),
-                ('workingPrinciples', 'principles', 0, 'principle', 'Principle not visible: Synthetic')):
+                  ('Identity absent from visible content', 'llms.txt: identity mismatch', 'index.md: identity mismatch')),):
             with self.subTest(steps=steps, message=message), self.restored('profile.json'):
                 self.edit_profile(*steps, 'Synthetic')
                 self.assertIn(message, profile.validate(self.root))
 
-    def test_review_date_and_indexing(self):
-        for old, new in (('<time datetime="', '<time datetime="1'), ('</main>', '<time datetime="2016">x</time></main>')):
-            with self.subTest(new=new), self.restored('index.html'):
-                self.mutate('index.html', old, new)
-                self.assertIn('index.html needs exactly one <time>, the review date from profile.json', profile.validate(self.root))
+    def test_profile_stays_indexed(self):
         for crawler, directive in (('robots', 'noindex'), ('googlebot', 'none'), ('bingbot', 'nofollow,NOINDEX')):
             with self.subTest(crawler=crawler), self.restored('index.html'):
                 self.mutate('index.html', '</head>', f'<meta name="{crawler}" content="{directive}"></head>')
@@ -625,15 +589,16 @@ class ValidatorTests(unittest.TestCase):
 
     def test_new_kinds_of_personal_data_need_review(self):
         for steps, key in (((), 'employment'), ((), 'person.name'), (('person',), 'birthDate'),
-                           (('person', 'location'), 'streetAddress'), (('featuredProjects', 0), 'client')):
+                           (('person', 'location'), 'streetAddress'), (('interpretation',), 'client')):
             with self.subTest(key=key), self.restored('profile.json'):
                 self.edit_profile(*steps, key, 'synthetic')
-                unknown = '.'.join(step for step in (*steps, key) if step != 0)
+                unknown = '.'.join((*steps, key))
                 self.assertIn(f"Unreviewed profile keys: ['{unknown}']", profile.validate(self.root))
         for page, old, new, unknown in (
                 ('index.html', '"jobTitle"', '"hasCredential": "synthetic", "jobTitle"', 'mainEntity.hasCredential'),
                 ('index.html', '"addressLocality"', '"streetAddress": "synthetic", "addressLocality"',
                  'mainEntity.address.streetAddress'),
+                ('legal.html', '"position": 1', '"client": 1, "position": 1', 'itemListElement.client'),
                 ('404.html', '</head>', "<script type='Application/LD+JSON'>{\"author\": 1}</script></head>", 'author')):
             with self.subTest(unknown=unknown), self.restored(page):
                 self.mutate(page, old, new)

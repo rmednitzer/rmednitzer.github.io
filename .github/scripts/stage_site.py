@@ -14,8 +14,8 @@ MANIFEST = '.github/pages-files.txt'
 PAGES = ('index.html', 'legal.html', '404.html')
 REQUIRED = {*PAGES, 'index.md', 'llms.txt', 'profile.json',
             'robots.txt', 'sitemap.xml', 'site.webmanifest', 'style.css',
-            '.nojekyll', '.well-known/security.txt', 'LICENSE', 'NOTICE', 'social-card.png',
-            'fonts/fonts.css', 'fonts/OFL-Outfit.txt', 'fonts/OFL-DMMono.txt'}
+            '.nojekyll', '.well-known/security.txt', 'LICENSE', 'NOTICE',
+            'fonts/fonts.css', 'fonts/OFL-Outfit.txt'}
 REPOSITORY_ONLY = {'AGENTS.md', 'CLAUDE.md', 'README.md', 'CHANGELOG.md',
                    'BACKLOG.md', 'CONTRIBUTING.md', 'SECURITY.md',
                    'CODE_OF_CONDUCT.md', 'renovate.json5'}

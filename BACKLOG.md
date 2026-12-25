@@ -14,9 +14,6 @@ records in `docs/adr/` and Git history.
 - **Assistive technology and Safari.** The current layout was measured in Chromium,
   Firefox and WebKitGTK on Linux. A session with a screen reader and one with Safari
   itself are still missing.
-- **Unused files.** No page uses `fonts/dm-mono-latin-500-normal.woff2`,
-  `fonts/dm-mono-latin-ext-500-normal.woff2` or `favicon-32.png`, and none is
-  published. Deleting them is the owner's decision; Git history keeps them.
 - **HTML validator dependencies.** The gate pins the validator, but npx resolves the
   packages it depends on again whenever its cache is empty. A lockfile would fix them.
 - **`security.txt`** expires on 2027-09-30. See

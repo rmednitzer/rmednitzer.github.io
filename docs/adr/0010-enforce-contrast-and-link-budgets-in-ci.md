@@ -80,3 +80,5 @@ separate weekly workflow, not on pull requests.
 Text tokens now need the enhanced ratio of 7:1 (WCAG 2.2, success criterion 1.4.6). The new `--edge` token outlines the contact buttons and needs 3:1 (1.4.11). Outside the palettes, rules may use palette tokens only: literal and named colours, gradients, images, redefined tokens, `opacity` and blend modes fail the check, and so do browser theme colours that differ from the page background. System colours are accepted in the forced-colours block, and `fonts/fonts.css` may only declare fonts. The check still cannot tell which token is painted on which surface.
 
 `check_links.py` also covers preview images and their declared size, the exact sitemap, `@import`, `image-set()` and `security.txt` (RFC 9116). An expired `security.txt` fails every run. The weekly external run already fails 45 days before the date, which leaves time to renew the file without blocking unrelated changes.
+
+ADR 0013 later removed the `--edge` and `--bg-surface` tokens together with the elements that used them. All text tokens are checked against `--bg`.

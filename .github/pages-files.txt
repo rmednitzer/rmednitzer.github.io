@@ -9,10 +9,7 @@ favicon-192.png
 favicon-512.png
 favicon.ico
 favicon.svg
-fonts/OFL-DMMono.txt
 fonts/OFL-Outfit.txt
-fonts/dm-mono-latin-400-normal.woff2
-fonts/dm-mono-latin-ext-400-normal.woff2
 fonts/fonts.css
 fonts/outfit-latin-400-normal.woff2
 fonts/outfit-latin-500-normal.woff2
@@ -30,5 +27,4 @@ profile_roman-mednitzer-400.webp
 robots.txt
 site.webmanifest
 sitemap.xml
-social-card.png
 style.css
