@@ -1,22 +1,20 @@
 {
   "format": "rmednitzer-public-profile",
   "formatVersion": 3,
-  "lastReviewed": "2026-12-24",
+  "lastReviewed": "2026-12-25",
   "canonicalUrl": "https://rmednitzer.github.io/",
   "person": {
     "name": "Roman Mednitzer",
     "handle": "rmednitzer",
     "headline": "Senior Systems & Platform Engineer",
-    "description": "Roman Mednitzer is a senior systems and platform engineer in Vienna, Austria, working on systems integration, reliable operations and AI agents in infrastructure operations.",
+    "description": "Roman Mednitzer is a senior systems and platform engineer in Vienna, Austria, with about ten years of experience in production infrastructure.",
     "location": {
       "city": "Vienna",
       "country": "Austria",
       "countryCode": "AT"
     },
     "interests": [
-      "AI, robotics and cybernetics",
-      "Human augmentation and space exploration",
-      "Intelligence and identity",
+      "Robotics, spaceflight, neurotechnology and cybernetics",
       "Open systems and digital sovereignty",
       "Hard science fiction",
       "Listening to industrial, EBM and dark ambient music"
