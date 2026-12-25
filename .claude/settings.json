@@ -1,16 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "allow": [
-      "Bash(npm ci)",
-      "Bash(npm install)",
-      "Bash(npm install:*)",
-      "Bash(npm run:*)",
-      "Bash(npm test)",
-      "Bash(npm test:*)",
-      "Bash(npx html-validate:*)",
-      "Bash(npx -y html-validate:*)"
-    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",

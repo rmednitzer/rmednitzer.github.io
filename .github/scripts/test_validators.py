@@ -119,18 +119,37 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(assets.validate(self.root), ['legal.html: expected one shared stylesheet reference'])
 
     def test_validation_stops_after_failed_command(self):
-        with patch.object(gate.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, ['fixture'])), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(gate.main(), 1)
-            self.assertEqual(gate.subprocess.run.call_count, 1)
-            command = gate.subprocess.run.call_args.args[0]
-            self.assertEqual(command[-len(PAGES):], list(PAGES))
-            self.assertIn('--ignore-scripts', command)
+        failure = subprocess.CalledProcessError(1, ['fixture'])
+        for results in ([failure], [None, failure]):
+            with patch.object(gate.subprocess, 'run', side_effect=results) as run, contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(gate.main(), 1)
+                self.assertEqual(run.call_count, len(results))
+        install, validate = (call.args[0] for call in run.call_args_list)
+        self.assertEqual(install[:2], ['npm', 'ci'])
+        self.assertEqual(install[install.index('--prefix') + 1], str(gate.TOOLS))
+        self.assertLessEqual({'--ignore-scripts', '--include=dev'}, set(install))
+        self.assertEqual(validate, [str(gate.TOOLS / 'node_modules/.bin/html-validate'), *PAGES])
 
-    def test_gate_needs_an_exact_validator_version(self):
-        with patch.object(gate, 'HTML_VALIDATE_VERSION', '^11'), patch.object(gate.subprocess, 'run') as run, \
-                contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(gate.main(), 1)
-        run.assert_not_called()
+    def test_validator_needs_an_exact_pin(self):
+        tools = self.root / 'tools'
+        tools.mkdir()
+        for package in ('{}', '{"devDependencies": {"html-validate": "^11.29.0"}}'):
+            (tools / 'package.json').write_text(package)
+            with self.subTest(package), patch.object(gate, 'TOOLS', tools), \
+                    patch.object(gate.subprocess, 'run') as run, self.assertRaises(ValueError):
+                gate.install_html_validator()
+            run.assert_not_called()
+
+    def test_every_locked_package_has_a_registry_source_and_a_digest(self):
+        # npm installs an entry without a digest unchecked, so its absence has to fail here.
+        lock = json.loads((gate.TOOLS / 'package-lock.json').read_text(encoding='utf-8'))
+        packages = {name: entry for name, entry in lock['packages'].items() if name}
+        self.assertIn('node_modules/html-validate', packages)
+        for name, entry in packages.items():
+            with self.subTest(name):
+                self.assertTrue(entry.get('resolved', '').startswith('https://registry.npmjs.org/'))
+                self.assertTrue(entry.get('integrity', '').startswith('sha512-'))
+                self.assertFalse(entry.get('hasInstallScript', False))
 
     def test_gate_runs_every_check_and_the_tests(self):
         with patch.object(gate.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):

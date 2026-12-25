@@ -23,6 +23,14 @@
     "description": "Security remediation bypasses the routine update window and release-age delay; update-type review rules still apply."
   },
   "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": {
+    "description": "Refresh the indirect dependencies of the HTML validator once a month. The release-age hold does not cover this kind of update, so it is reviewed and never automerged.",
+    "enabled": true,
+    "automerge": false,
+    "schedule": [
+      "* 0-3 1 * *"
+    ]
+  },
   "packageRules": [
     {
       "description": "Allow Renovate itself to merge only after all checks, including its minimum-release-age status, pass; GitHub platform auto-merge does not reliably gate on this non-required status.",
@@ -48,7 +56,7 @@
       "groupName": "github-actions"
     },
     {
-      "description": "Major updates: separate, labelled, never automerged, across every manager. Majors already fail to match the automerge rule above, so automerge is false by default; it is stated for the same reason as lockFileMaintenance. This rule deliberately carries no matchManagers so that a major GitHub Actions, Docker, or Terraform bump is labelled for review like a major code dependency.",
+      "description": "Major updates: separate, labelled, never automerged, across every manager. Majors already fail to match the automerge rule above, so automerge is already false by default; it is stated to keep the policy explicit. This rule deliberately carries no matchManagers so that a major GitHub Actions, Docker, or Terraform bump is labelled for review like a major code dependency.",
       "matchUpdateTypes": [
         "major"
       ],
@@ -68,30 +76,15 @@
     {
       "description": "Organize the dashboard without changing PR grouping or update eligibility.",
       "matchManagers": [
-        "custom.regex"
+        "npm"
       ],
       "dependencyDashboardCategory": "Validation tooling"
-    }
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "Track the HTML validator release used by the shared validation entry point.",
-      "managerFilePatterns": [
-        "/^\\.github/scripts/validate_site\\.py$/"
-      ],
-      "matchStrings": [
-        "HTML_VALIDATE_VERSION = '(?<currentValue>\\d+\\.\\d+\\.\\d+)'"
-      ],
-      "depNameTemplate": "html-validate",
-      "datasourceTemplate": "npm",
-      "versioningTemplate": "semver"
     }
   ],
   "pruneStaleBranches": true,
   "pruneBranchAfterAutomerge": true,
   "dependencyDashboard": {
     "enabled": true,
-    "header": "Renovate dependency maintenance.\n\nRoutine updates run Monday 00:00–04:00 Europe/Vienna. Non-major updates have a three-day release-age hold and may be merged by Renovate after checks pass. Major updates require review.\n\n- **Awaiting Schedule** lists work queued for its next eligible window.\n- **Pending Status Checks** can include release-age holds. Inspect the PR checks and any Renovate stability status; green CI alone does not clear the age policy.\n- Checkboxes request bot work, such as creation or rebasing; they do not approve a merge. Required checks and review still apply."
+    "header": "Renovate dependency maintenance.\n\nRoutine updates run Monday 00:00–04:00 Europe/Vienna. Non-major updates have a three-day release-age hold and may be merged by Renovate after checks pass. Major updates require review. The monthly refresh of the lockfile runs on the first of the month, has no release-age hold and requires review.\n\n- **Awaiting Schedule** lists work queued for its next eligible window.\n- **Pending Status Checks** can include release-age holds. Inspect the PR checks and any Renovate stability status; green CI alone does not clear the age policy.\n- Checkboxes request bot work, such as creation or rebasing; they do not approve a merge. Required checks and review still apply."
   }
 }

@@ -12,7 +12,7 @@ Publish only the validated allowlisted artifact (ADR 0011), never the repository
 - Run the complete validation gate after publication or asset changes and verify excluded live URLs return 404. Keep `robots.txt` policy separate from publication scope.
 - Never invent qualifications, employers, dates or claims. Distinguish professional infrastructure experience from AI-assisted personal projects. Publish only authorized public information; no private contact, infrastructure or life-event details.
 - Preserve font licenses and NOTICE attribution while redistributing font files. Update sitemap and cross-links when pages move. Keep CSP restrictive and regenerate only hashes for reviewed inline content; never add unsafe-inline to avoid fixing a hash.
-- Validation: run `python3 .github/scripts/validate_site.py` for the complete gate. The HTML validator pin lives in that script and is tracked by Renovate. When editing style.css, update both page URLs to its SHA-256 digest (first 12 hex characters); the gate enforces this. Check desktop/mobile, keyboard, themes, print and no-JS behavior for visual edits.
+- Validation: run `python3 .github/scripts/validate_site.py` for the complete gate. The HTML validator is locked in `.github/tools/` and updated by Renovate. When editing style.css, update its URL in every page to its SHA-256 digest (first 12 hex characters); the gate enforces this. Check desktop/mobile, keyboard, themes, print and no-JS behavior for visual edits.
 - Keep legal.html and .well-known/security.txt consistent with actual published behavior/contact; verify legal context before changing legal claims. Local preview may use `python3 -m http.server --bind 127.0.0.1 8000`; extensionless Pages routes differ locally.
 
 ## Working contract
