@@ -250,7 +250,6 @@ def validate(root: Path) -> list[str]:
             target = url.removeprefix('mailto:') if url.startswith('mailto:') else f']({url})'
             check(target in markdown, f'index.md: link of the page is missing: {url}')
     check('AI-assisted' in visible, 'Visible AI attribution missing')
-    check('my musical tastes lean towards' in visible, 'Personal music interests are missing')
     check(not any('open.spotify.com' in url for url in page.hrefs), 'Removed listening profile reintroduced')
     manifest = json.loads((root / 'site.webmanifest').read_text(encoding='utf-8'))
     check(manifest['description'] == description, 'Manifest description mismatch')

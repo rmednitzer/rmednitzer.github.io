@@ -559,7 +559,6 @@ class ValidatorTests(unittest.TestCase):
                     (project, elsewhere, ['osint-workbench']),
                     ('</main>', f'<a href="{profiles["github"]}/infra">x</a></main>', ['relay-shell', 'osint-workbench', 'infra']))),
                 ('index.html', 'AI-assisted', 'assisted', 'Visible AI attribution missing'),
-                ('index.html', 'musical', 'Synthetic', 'Personal music interests are missing'),
                 # Records that must stay absent
                 *(('index.html', '</main>', markup + '</main>', 'Employment timeline must remain absent')
                   for markup in ('<section id="experience"></section>', '<p class="track-item">x</p>')),

@@ -8,6 +8,11 @@ were condensed into the technical summary below so superseded personal wording
 is not repeated in the current documentation. Prior revisions remain in Git
 history; this is not a history rewrite or an erasure claim.
 
+## 2026-12-25 — Home page text rewritten
+
+- Rewrite the text of the home page. The structured data names the same technologies as the page, and `profile.json` the same interests.
+- Stop requiring one fixed sentence in the profile check, and remove its test case.
+
 ## 2026-12-25 — Home page wording
 
 - Make four sentences of the home page clearer.
