@@ -8,6 +8,11 @@ were condensed into the technical summary below so superseded personal wording
 is not repeated in the current documentation. Prior revisions remain in Git
 history; this is not a history rewrite or an erasure claim.
 
+## 2026-12-25 — Home page wording
+
+- Make four sentences of the home page clearer.
+- State the date of the first publication in the structured data.
+
 ## 2026-12-25 — Locked HTML validator
 
 - Install the HTML validator and its dependencies from a lockfile with digests (`.github/tools/`), and let Renovate update it.
